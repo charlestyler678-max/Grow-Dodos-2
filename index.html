@@ -116,6 +116,10 @@ progress {
 }
 .variant-number { font-weight: bold; color: #438b68; }
 .small { color: #777; font-size: 13px; }
+.reward-panel { background:#fff8df; border:2px solid #f3d27a; border-radius:14px; padding:12px; margin:12px auto; text-align:left; }
+.reward-panel b { color:#8a6416; }
+.reward-panel .reward-line { margin:5px 0; font-size:14px; }
+.stage-tag { display:inline-block; background:#fff0b8; color:#795515; border-radius:999px; padding:3px 9px; font-size:12px; font-weight:bold; margin-top:4px; }
 </style>
 </head>
 <body>
@@ -144,6 +148,10 @@ progress {
   <h3 id="name">No Dodo Selected</h3>
   <p id="rarity">Hatch an egg to get started!</p>
   <p id="age">Age: -</p>
+  <div class="reward-panel" id="growthRewards" aria-live="polite">
+    <b>🎁 Growth Rewards</b>
+    <div class="reward-line">Hatch a Dodo to see its growth rewards!</div>
+  </div>
 
   <p>🌱 Growth XP</p>
   <progress id="xp" max="100" value="0"></progress>
@@ -218,6 +226,27 @@ function applyStageStyle(element, stage) {
   element.classList.add("stage-" + stage.toLowerCase());
 }
 
+function stageStats(stage) {
+  if(stage === "Adult") return {energy:120, happy:110};
+  if(stage === "Teen") return {energy:110, happy:100};
+  return {energy:100, happy:100};
+}
+
+function growthRewardText(stage) {
+  if(stage === "Baby") return [
+    "🌱 Teen reward: +10 maximum energy.",
+    "👑 Adult reward: +20 maximum energy, +10 maximum happiness, and a crown."
+  ];
+  if(stage === "Teen") return [
+    "✅ Unlocked: +10 maximum energy.",
+    "👑 Next: +10 more maximum energy, +10 maximum happiness, and an adult crown."
+  ];
+  return [
+    "✅ Unlocked: +20 maximum energy and +10 maximum happiness.",
+    "👑 Adult crown accessory unlocked!"
+  ];
+}
+
 function portraitPosition(index) {
   return ((index % 3) * 50) + "% " + (Math.floor(index / 3) * 50) + "%";
 }
@@ -240,6 +269,14 @@ function update() {
       p.skin.name + " Skin | " + p.skin.rarity;
     document.getElementById("age").textContent =
       "Age: " + p.stage;
+    const rewards = growthRewardText(p.stage);
+    document.getElementById("growthRewards").innerHTML =
+      "<b>🎁 Growth Rewards</b>" +
+      rewards.map(line => '<div class="reward-line">' + line + '</div>').join("") +
+      (p.stage === "Adult" ? '<span class="stage-tag">👑 ADULT REWARD UNLOCKED</span>' : "");
+    const stats = stageStats(p.stage);
+    document.getElementById("happy").max = stats.happy;
+    document.getElementById("energy").max = stats.energy;
     const xpBar = document.getElementById("xp");
     const xpText = document.getElementById("xpText");
     const xpNeeded = xpNeededFor(p);
@@ -305,10 +342,13 @@ function update() {
     portrait.setAttribute("aria-label", p.skin.name + " Dodo portrait");
     let petName = document.createElement("b");
     petName.textContent = p.name;
+    let petStage = document.createElement("div");
+    petStage.className = "stage-tag";
+    petStage.textContent = p.stage + (p.stage === "Adult" ? " 👑" : "");
     let petRarity = document.createElement("div");
     petRarity.className = "small";
     petRarity.textContent = p.skin.rarity;
-    div.append(portrait, petName, petRarity);
+    div.append(portrait, petName, petStage, petRarity);
     div.onclick = () => {
       selected = i;
       update();
@@ -373,7 +413,7 @@ function feed() {
   if(selected < 0) return;
   let p = pets[selected];
   p.hunger = Math.min(100,p.hunger + 25);
-  p.happy = Math.min(100,p.happy + 5);
+  p.happy = Math.min(stageStats(p.stage).happy,p.happy + 5);
   addXP(p, 20);
   coins += 5;
   update();
@@ -383,7 +423,7 @@ function play() {
   if(selected < 0) return;
   let p = pets[selected];
   if(p.energy < 10) return alert("Your Dodo is too tired to play. Let it rest first!");
-  p.happy = Math.min(100,p.happy + 25);
+  p.happy = Math.min(stageStats(p.stage).happy,p.happy + 25);
   p.hunger = Math.max(0,p.hunger - 10);
   p.energy = Math.max(0,p.energy - 15);
   p.clean = Math.max(0,p.clean - 5);
@@ -395,8 +435,8 @@ function play() {
 function rest() {
   if(selected < 0) return;
   let p = pets[selected];
-  p.energy = Math.min(100,p.energy + 35);
-  p.happy = Math.min(100,p.happy + 5);
+  p.energy = Math.min(stageStats(p.stage).energy,p.energy + 35);
+  p.happy = Math.min(stageStats(p.stage).happy,p.happy + 5);
   addXP(p, 10);
   update();
 }
@@ -405,7 +445,7 @@ function bathe() {
   if(selected < 0) return;
   let p = pets[selected];
   p.clean = Math.min(100,p.clean + 40);
-  p.happy = Math.min(100,p.happy + 5);
+  p.happy = Math.min(stageStats(p.stage).happy,p.happy + 5);
   p.energy = Math.max(0,p.energy - 5);
   addXP(p, 10);
   update();
