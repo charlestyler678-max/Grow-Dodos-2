@@ -68,7 +68,11 @@ progress {
   cursor: pointer;
   min-width: 90px;
 }
-.skin { font-size: 35px; }
+.skin {
+  width: 72px; height: 72px; margin: 0 auto 6px; border-radius: 50%;
+  background-image: url('assets/dodo-sprite.jpg'); background-size: 300% 300%;
+  background-repeat: no-repeat;
+}
 .variant-index {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
@@ -80,7 +84,11 @@ progress {
   border-radius: 12px;
   padding: 12px 8px;
 }
-.variant-emoji { font-size: 32px; }
+.variant-emoji {
+  width: 88px; height: 88px; margin: 6px auto; border-radius: 50%;
+  background-image: url('assets/dodo-sprite.jpg'); background-size: 300% 300%;
+  background-repeat: no-repeat;
+}
 .variant-number { font-weight: bold; color: #438b68; }
 .small { color: #777; font-size: 13px; }
 </style>
@@ -162,6 +170,10 @@ const skins = [
   {name:"Diamond", emoji:"💎", rarity:"Mythic", chance:1}
 ];
 
+function portraitPosition(index) {
+  return ((index % 3) * 50) + "% " + (Math.floor(index / 3) * 50) + "%";
+}
+
 function update() {
   document.getElementById("coins").textContent = coins;
   document.getElementById("eggs").textContent = eggs;
@@ -193,9 +205,11 @@ function update() {
     number.className = "variant-number";
     number.textContent = "#" + (i + 1);
 
-    let emoji = document.createElement("div");
-    emoji.className = "variant-emoji";
-    emoji.textContent = skin.emoji;
+    let portrait = document.createElement("div");
+    portrait.className = "variant-emoji";
+    portrait.style.backgroundPosition = portraitPosition(i);
+    portrait.setAttribute("role", "img");
+    portrait.setAttribute("aria-label", skin.name + " Dodo portrait");
 
     let name = document.createElement("b");
     name.textContent = skin.name;
@@ -208,17 +222,24 @@ function update() {
     chance.className = "small";
     chance.textContent = skin.chance + "% hatch chance";
 
-    card.append(number,emoji,name,rarity,chance);
+    card.append(number,portrait,name,rarity,chance);
     index.appendChild(card);
   });
 
   pets.forEach((p,i) => {
     let div = document.createElement("div");
     div.className = "pet";
-    div.innerHTML =
-      '<div class="skin">' + p.skin.emoji + '</div>' +
-      '<b>' + p.name + '</b><br>' +
-      '<span class="small">' + p.skin.rarity + '</span>';
+    let portrait = document.createElement("div");
+    portrait.className = "skin";
+    portrait.style.backgroundPosition = portraitPosition(skins.indexOf(p.skin));
+    portrait.setAttribute("role", "img");
+    portrait.setAttribute("aria-label", p.skin.name + " Dodo portrait");
+    let petName = document.createElement("b");
+    petName.textContent = p.name;
+    let petRarity = document.createElement("div");
+    petRarity.className = "small";
+    petRarity.textContent = p.skin.rarity;
+    div.append(portrait, petName, petRarity);
     div.onclick = () => {
       selected = i;
       update();
