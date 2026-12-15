@@ -60,7 +60,7 @@ progress{width:min(88%,440px);height:17px;display:block;margin:7px auto 3px;acce
 <h1>🦤 GROW DODOS 2 🥥</h1>
 <p>Your tropical island adventure — hatch, raise & collect!</p>
 </header>
-<nav class="tab-bar" aria-label="Game sections"><button onclick="showTab('homeTab',this)" aria-selected="true">🏝️ Home</button><button onclick="showTab('hatchTab',this)" aria-selected="false">🥚 Hatch</button><button onclick="showTab('collectionTab',this)" aria-selected="false">🎨 Collection</button><button onclick="showTab('indexTab',this)" aria-selected="false">📖 Variant Index</button><button onclick="showTab('achievementsTab',this)" aria-selected="false">🏆 Achievements</button></nav>
+<nav class="tab-bar" role="tablist" aria-label="Game sections"><button onclick="showTab('homeTab',this)" role="tab" aria-selected="true">🏝️ Home</button><button onclick="showTab('hatchTab',this)" role="tab" aria-selected="false">🥚 Hatch</button><button onclick="showTab('collectionTab',this)" role="tab" aria-selected="false">🎨 Collection</button><button onclick="showTab('indexTab',this)" role="tab" aria-selected="false">📖 Variant Index</button><button onclick="showTab('achievementsTab',this)" role="tab" aria-selected="false">🏆 Achievements</button></nav>
 <div class="stats">
   <span>🪙 Coins: <span id="coins">100</span></span>
   <span>🥚 Eggs: <span id="eggs">1</span></span>
@@ -232,13 +232,18 @@ function update() {
     dodoPortrait.removeAttribute("aria-label");
   }
 
-  const achievements = [
-    "🦤 First Feather — Hatch your first Dodo.",
-    "🌱 Growing Up — Raise a Dodo to Teen.",
-    "👑 Fully Grown — Raise a Dodo to Adult.",
-    "💎 Rare Discovery — Find a Rare or higher Dodo."
+  const achievementData = [
+    {title:"🦤 First Feather", detail:"Hatch your first Dodo.", unlocked:pets.length >= 1},
+    {title:"🌱 Growing Up", detail:"Raise a Dodo to Teen.", unlocked:pets.some(p => p.stage === "Teen" || p.stage === "Adult")},
+    {title:"👑 Fully Grown", detail:"Raise a Dodo to Adult.", unlocked:pets.some(p => p.stage === "Adult")},
+    {title:"💎 Rare Discovery", detail:"Find a Rare or higher Dodo.", unlocked:pets.some(p => ["Rare","Epic","Legendary","Mythic"].includes(p.skin.rarity))}
   ];
-  document.getElementById("achievementList").innerHTML = achievements.map(a => "<p>" + a + "</p>").join("");
+  document.getElementById("achievementList").innerHTML = achievementData.map(a =>
+    '<p style="opacity:' + (a.unlocked ? "1" : ".55") + '">' +
+    (a.unlocked ? "✅ " : "🔒 ") + "<b>" + a.title + "</b> — " + a.detail +
+    (a.unlocked ? ' <span class="stage-tag">UNLOCKED</span>' : ' <span class="small">Locked</span>') +
+    "</p>"
+  ).join("");
 
   let c = document.getElementById("collection");
   c.innerHTML = "";
