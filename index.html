@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dodo World</title>
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(#9be7ff, #d8ffc5);
+  text-align: center;
+  color: #354c40;
+}
+header {
+  background: #64c98a;
+  padding: 18px;
+  color: white;
+}
+h1 { margin: 5px; }
+.stats {
+  display: flex;
+  justify-content: center;
+  gap: 25px;
+  padding: 12px;
+  font-size: 18px;
+  font-weight: bold;
+}
+.panel {
+  background: white;
+  border-radius: 20px;
+  padding: 20px;
+  margin: 15px auto;
+  max-width: 430px;
+  box-shadow: 0 5px 12px #0002;
+}
+.dodo {
+  font-size: 105px;
+  margin: 15px;
+  transition: .3s;
+}
+button {
+  border: none;
+  border-radius: 12px;
+  padding: 12px 18px;
+  margin: 5px;
+  background: #62c98a;
+  color: white;
+  font-size: 15px;
+  cursor: pointer;
+}
+button:hover { transform: scale(1.06); }
+button:disabled { opacity: .4; cursor: not-allowed; }
+progress {
+  width: 80%;
+  height: 17px;
+}
+#collection {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.pet {
+  background: #e9f9ed;
+  border-radius: 12px;
+  padding: 10px;
+  cursor: pointer;
+  min-width: 90px;
+}
+.skin { font-size: 35px; }
+.small { color: #777; font-size: 13px; }
+</style>
+</head>
+<body>
+
+<header>
+<h1>🦤 DODO WORLD 🥚</h1>
+<p>Hatch, Raise & Collect Dodos!</p>
+</header>
+
+<div class="stats">
+  <span>🪙 Coins: <span id="coins">100</span></span>
+  <span>🥚 Eggs: <span id="eggs">1</span></span>
+</div>
+
+<div class="panel">
+  <h2>🥚 Hatch a Dodo!</h2>
+  <div style="font-size:65px">🥚</div>
+  <button onclick="hatch()">Hatch Egg (1 egg)</button>
+  <button onclick="buyEgg()">Buy Egg (50 coins)</button>
+  <p class="small">Every egg has a chance of a special skin!</p>
+</div>
+
+<div class="panel">
+  <h2>Your Dodo</h2>
+  <div class="dodo" id="dodo">🦤</div>
+  <h3 id="name">No Dodo Selected</h3>
+  <p id="rarity">Hatch an egg to get started!</p>
+  <p id="age">Age: -</p>
+
+  <p>❤️ Happiness</p>
+  <progress id="happy" max="100" value="50"></progress>
+  <p>🍎 Hunger</p>
+  <progress id="hunger" max="100" value="50"></progress>
+
+  <button onclick="feed()">🍎 Feed</button>
+  <button onclick="play()">🎾 Play</button>
+  <button onclick="grow()">🌱 Grow Up</button>
+  <br>
+  <button onclick="renameDodo()">✏️ Rename</button>
+</div>
+
+<div class="panel">
+  <h2>🎨 Skin Collection</h2>
+  <div id="collection">
+    No Dodos Yet!
+  </div>
+</div>
+
+<script>
+let coins = 100;
+let eggs = 1;
+let pets = [];
+let selected = -1;
+
+const skins = [
+  {name:"Normal", emoji:"🦤", rarity:"Common", chance:40},
+  {name:"Brown", emoji:"🐦", rarity:"Common", chance:20},
+  {name:"Pink", emoji:"🩷", rarity:"Uncommon", chance:12},
+  {name:"Ice", emoji:"🐧", rarity:"Rare", chance:9},
+  {name:"Golden", emoji:"✨", rarity:"Epic", chance:7},
+  {name:"Shadow", emoji:"🌑", rarity:"Epic", chance:5},
+  {name:"Rainbow", emoji:"🌈", rarity:"Legendary", chance:4},
+  {name:"Galaxy", emoji:"🌌", rarity:"Mythic", chance:2},
+  {name:"Diamond", emoji:"💎", rarity:"Mythic", chance:1}
+];
+
+function update() {
+  document.getElementById("coins").textContent = coins;
+  document.getElementById("eggs").textContent = eggs;
+
+  if(selected >= 0 && pets[selected]) {
+    let p = pets[selected];
+    document.getElementById("dodo").textContent = p.skin.emoji;
+    document.getElementById("name").textContent = p.name;
+    document.getElementById("rarity").textContent =
+      p.skin.name + " Skin | " + p.skin.rarity;
+    document.getElementById("age").textContent =
+      "Age: " + p.stage;
+    document.getElementById("happy").value = p.happy;
+    document.getElementById("hunger").value = p.hunger;
+  }
+
+  let c = document.getElementById("collection");
+  c.innerHTML = "";
+
+  pets.forEach((p,i) => {
+    let div = document.createElement("div");
+    div.className = "pet";
+    div.innerHTML =
+      '<div class="skin">' + p.skin.emoji + '</div>' +
+      '<b>' + p.name + '</b><br>' +
+      '<span class="small">' + p.skin.rarity + '</span>';
+    div.onclick = () => {
+      selected = i;
+      update();
+    };
+    c.appendChild(div);
+  });
+}
+
+function hatch() {
+  if(eggs < 1) return alert("You need an egg!");
+  eggs--;
+
+  let roll = Math.random() * 100;
+  let total = 0;
+  let skin = skins[0];
+
+  for(let s of skins) {
+    total += s.chance;
+    if(roll < total) {
+      skin = s;
+      break;
+    }
+  }
+
+  let p = {
+    name: "Baby Dodo " + (pets.length + 1),
+    skin: skin,
+    stage: "Baby",
+    happy: 50,
+    hunger: 50
+  };
+
+  pets.push(p);
+  selected = pets.length - 1;
+  alert("You hatched a " + skin.rarity + " " + skin.name + " Dodo!");
+  update();
+}
+
+function buyEgg() {
+  if(coins < 50) return alert("Not enough coins!");
+  coins -= 50;
+  eggs++;
+  update();
+}
+
+function feed() {
+  if(selected < 0) return;
+  let p = pets[selected];
+  p.hunger = Math.min(100,p.hunger + 25);
+  p.happy = Math.min(100,p.happy + 5);
+  coins += 5;
+  update();
+}
+
+function play() {
+  if(selected < 0) return;
+  let p = pets[selected];
+  p.happy = Math.min(100,p.happy + 25);
+  p.hunger = Math.max(0,p.hunger - 10);
+  coins += 10;
+  update();
+}
+
+function grow() {
+  if(selected < 0) return;
+  let p = pets[selected];
+
+  if(p.hunger < 20) {
+    return alert("Your Dodo is too hungry to grow! Feed it first.");
+  }
+
+  if(p.stage === "Baby") p.stage = "Teen";
+  else if(p.stage === "Teen") p.stage = "Adult";
+  else return alert("Your Dodo is already an adult!");
+
+  p.hunger -= 15;
+  alert(p.name + " grew into a " + p.stage + "!");
+  update();
+}
+
+function renameDodo() {
+  if(selected < 0) return;
+  let newName = prompt("What should your Dodo be called?");
+  if(newName && newName.trim()) {
+    pets[selected].name = newName.trim().slice(0,20);
+    update();
+  }
+}
+
+update();
+</script>
+</body>
+</html>
