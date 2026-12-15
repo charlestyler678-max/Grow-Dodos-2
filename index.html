@@ -193,6 +193,8 @@ progress {
   <div id="variantIndex" class="variant-index"></div>
 </div>
 
+<div class="panel tab-panel" id="achievementsTab" hidden><h2>🏆 Island Achievements</h2><p>Celebrate your island milestones!</p><div id="achievementList"></div></div>
+
 <script>
 let coins = 100;
 let eggs = 1;
@@ -304,6 +306,14 @@ function update() {
     dodoPortrait.removeAttribute("aria-label");
   }
 
+  const achievements = [
+    "🦤 First Feather — Hatch your first Dodo.",
+    "🌱 Growing Up — Raise a Dodo to Teen.",
+    "👑 Fully Grown — Raise a Dodo to Adult.",
+    "💎 Rare Discovery — Find a Rare or higher Dodo."
+  ];
+  document.getElementById("achievementList").innerHTML = achievements.map(a => "<p>" + a + "</p>").join("");
+
   let c = document.getElementById("collection");
   c.innerHTML = "";
 
@@ -411,6 +421,10 @@ function addXP(p, amount) {
   if(p.xp >= required) {
     p.xp -= required;
     p.stage = p.stage === "Baby" ? "Teen" : "Adult";
+    const portrait = document.getElementById("dodo");
+    portrait.classList.remove("growth-burst");
+    void portrait.offsetWidth;
+    portrait.classList.add("growth-burst");
     if(p.stage === "Adult") p.xp = 0;
     alert("🎉 " + p.name + " grew into a " + p.stage + "!");
   }
