@@ -44,7 +44,26 @@ h1 { margin: 5px; }
   background-position: 0 0;
   border-radius: 24px;
   transition: .3s;
+  position: relative;
+  display: grid;
+  place-items: center;
 }
+.dodo::after {
+  position: absolute;
+  right: 8%;
+  bottom: 5%;
+  font-size: 34px;
+  filter: drop-shadow(0 2px 2px #0004);
+}
+.dodo.stage-baby { transform: scale(.78); filter: saturate(.88); box-shadow: 0 0 0 5px #fff8, 0 6px 18px #77c8ed66; }
+.dodo.stage-baby::after { content: "🥚"; }
+.dodo.stage-teen { transform: scale(.9); filter: saturate(1.05); box-shadow: 0 0 0 5px #d8f5ff, 0 6px 18px #65b8d966; }
+.dodo.stage-teen::after { content: "🌱"; }
+.dodo.stage-adult { transform: scale(1); filter: saturate(1.12) contrast(1.03); box-shadow: 0 0 0 5px #ffe7a6, 0 6px 20px #e6b84c66; }
+.dodo.stage-adult::after { content: "👑"; }
+.skin.stage-baby { transform: scale(.82); box-shadow: 0 0 0 3px #fff8; }
+.skin.stage-teen { transform: scale(.92); box-shadow: 0 0 0 3px #d8f5ff; }
+.skin.stage-adult { transform: scale(1); box-shadow: 0 0 0 3px #ffe7a6; }
 button {
   border: none;
   border-radius: 12px;
@@ -178,6 +197,27 @@ const skins = [
   {name:"Diamond", emoji:"💎", rarity:"Mythic", chance:1}
 ];
 
+// Higher-rarity Dodos need more experience to reach each growth stage.
+const growthXP = {
+  Common:    {baby:100, teen:200},
+  Uncommon:  {baby:125, teen:250},
+  Rare:      {baby:150, teen:300},
+  Epic:      {baby:175, teen:350},
+  Legendary: {baby:200, teen:400},
+  Mythic:    {baby:250, teen:500}
+};
+
+function xpNeededFor(p) {
+  if(p.stage === "Adult") return 0;
+  const costs = growthXP[p.skin.rarity] || growthXP.Common;
+  return p.stage === "Baby" ? costs.baby : costs.teen;
+}
+
+function applyStageStyle(element, stage) {
+  element.classList.remove("stage-baby", "stage-teen", "stage-adult");
+  element.classList.add("stage-" + stage.toLowerCase());
+}
+
 function portraitPosition(index) {
   return ((index % 3) * 50) + "% " + (Math.floor(index / 3) * 50) + "%";
 }
@@ -192,6 +232,7 @@ function update() {
     dodoPortrait.textContent = "";
     dodoPortrait.style.backgroundImage = "url('assets/dodo-sprite.jpg')";
     dodoPortrait.style.backgroundPosition = portraitPosition(skins.indexOf(p.skin));
+    applyStageStyle(dodoPortrait, p.stage);
     dodoPortrait.setAttribute("role", "img");
     dodoPortrait.setAttribute("aria-label", p.skin.name + " Dodo");
     document.getElementById("name").textContent = p.name;
@@ -201,11 +242,11 @@ function update() {
       "Age: " + p.stage;
     const xpBar = document.getElementById("xp");
     const xpText = document.getElementById("xpText");
-    const xpNeeded = p.stage === "Baby" ? 100 : p.stage === "Teen" ? 200 : 0;
+    const xpNeeded = xpNeededFor(p);
     xpBar.max = xpNeeded || 1;
     xpBar.value = xpNeeded ? p.xp : 1;
     xpText.textContent = xpNeeded
-      ? p.xp + " / " + xpNeeded + " XP to " + (p.stage === "Baby" ? "Teen" : "Adult")
+      ? p.xp + " / " + xpNeeded + " XP to " + (p.stage === "Baby" ? "Teen" : "Adult") + " · " + p.skin.rarity
       : "Fully grown! 🎉";
     document.getElementById("happy").value = p.happy;
     document.getElementById("hunger").value = p.hunger;
@@ -259,6 +300,7 @@ function update() {
     let portrait = document.createElement("div");
     portrait.className = "skin";
     portrait.style.backgroundPosition = portraitPosition(skins.indexOf(p.skin));
+    applyStageStyle(portrait, p.stage);
     portrait.setAttribute("role", "img");
     portrait.setAttribute("aria-label", p.skin.name + " Dodo portrait");
     let petName = document.createElement("b");
@@ -317,7 +359,7 @@ function buyEgg() {
 
 function addXP(p, amount) {
   if(p.stage === "Adult") return;
-  const required = p.stage === "Baby" ? 100 : 200;
+  const required = xpNeededFor(p);
   p.xp = (p.xp || 0) + amount;
   if(p.xp >= required) {
     p.xp -= required;
