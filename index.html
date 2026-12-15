@@ -134,7 +134,7 @@ progress {
   <span>🥚 Eggs: <span id="eggs">1</span></span>
 </div>
 
-<div class="panel">
+<div class="panel tab-panel" id="hatchTab" hidden>
   <h2>🥚 Hatch a Dodo!</h2>
   <div style="font-size:65px">🥚</div>
   <button onclick="hatch()">Hatch Egg (1 egg)</button>
@@ -142,8 +142,8 @@ progress {
   <p class="small">Every egg has a chance of a special skin!</p>
 </div>
 
-<div class="panel">
-  <h2>Your Dodo</h2>
+<div class="panel tab-panel" id="homeTab">
+  <h2>🏝️ Your Island Dodo</h2>
   <div class="dodo" id="dodo">🦤</div>
   <h3 id="name">No Dodo Selected</h3>
   <p id="rarity">Hatch an egg to get started!</p>
@@ -174,14 +174,14 @@ progress {
   <button onclick="renameDodo()">✏️ Rename</button>
 </div>
 
-<div class="panel">
+<div class="panel tab-panel" id="collectionTab" hidden>
   <h2>🎨 Skin Collection</h2>
   <div id="collection">
     No Dodos Yet!
   </div>
 </div>
 
-<div class="panel">
+<div class="panel tab-panel" id="indexTab" hidden>
   <h2>📖 Dodo Variant Index</h2>
   <p class="small">Discover all 9 Dodo variants and their hatch chances.</p>
   <div id="variantIndex" class="variant-index"></div>
@@ -192,6 +192,7 @@ let coins = 100;
 let eggs = 1;
 let pets = [];
 let selected = -1;
+function showTab(id,button){document.querySelectorAll(".tab-panel").forEach(p=>p.hidden=p.id!==id);document.querySelectorAll(".tab-bar button").forEach(b=>b.setAttribute("aria-selected",b===button?"true":"false"));}
 
 const skins = [
   {name:"Normal", emoji:"🦤", rarity:"Common", chance:40},
