@@ -114,11 +114,18 @@ progress {
 
   <p>❤️ Happiness</p>
   <progress id="happy" max="100" value="50"></progress>
-  <p>🍎 Hunger</p>
+  <p>🍎 Fullness</p>
   <progress id="hunger" max="100" value="50"></progress>
+  <p>⚡ Energy</p>
+  <progress id="energy" max="100" value="100"></progress>
+  <p>🛁 Cleanliness</p>
+  <progress id="clean" max="100" value="100"></progress>
 
   <button onclick="feed()">🍎 Feed</button>
   <button onclick="play()">🎾 Play</button>
+  <button onclick="rest()">💤 Rest</button>
+  <button onclick="bathe()">🛁 Bath</button>
+  <br>
   <button onclick="grow()">🌱 Grow Up</button>
   <br>
   <button onclick="renameDodo()">✏️ Rename</button>
@@ -169,6 +176,8 @@ function update() {
       "Age: " + p.stage;
     document.getElementById("happy").value = p.happy;
     document.getElementById("hunger").value = p.hunger;
+    document.getElementById("energy").value = p.energy;
+    document.getElementById("clean").value = p.clean;
   }
 
   let c = document.getElementById("collection");
@@ -239,7 +248,9 @@ function hatch() {
     skin: skin,
     stage: "Baby",
     happy: 50,
-    hunger: 50
+    hunger: 50,
+    energy: 100,
+    clean: 100
   };
 
   pets.push(p);
@@ -267,9 +278,29 @@ function feed() {
 function play() {
   if(selected < 0) return;
   let p = pets[selected];
+  if(p.energy < 10) return alert("Your Dodo is too tired to play. Let it rest first!");
   p.happy = Math.min(100,p.happy + 25);
   p.hunger = Math.max(0,p.hunger - 10);
+  p.energy = Math.max(0,p.energy - 15);
+  p.clean = Math.max(0,p.clean - 5);
   coins += 10;
+  update();
+}
+
+function rest() {
+  if(selected < 0) return;
+  let p = pets[selected];
+  p.energy = Math.min(100,p.energy + 35);
+  p.happy = Math.min(100,p.happy + 5);
+  update();
+}
+
+function bathe() {
+  if(selected < 0) return;
+  let p = pets[selected];
+  p.clean = Math.min(100,p.clean + 40);
+  p.happy = Math.min(100,p.happy + 5);
+  p.energy = Math.max(0,p.energy - 5);
   update();
 }
 
@@ -280,12 +311,20 @@ function grow() {
   if(p.hunger < 20) {
     return alert("Your Dodo is too hungry to grow! Feed it first.");
   }
+  if(p.energy < 20) {
+    return alert("Your Dodo is too tired to grow! Let it rest first.");
+  }
+  if(p.clean < 20) {
+    return alert("Your Dodo needs a bath before it can grow!");
+  }
 
   if(p.stage === "Baby") p.stage = "Teen";
   else if(p.stage === "Teen") p.stage = "Adult";
   else return alert("Your Dodo is already an adult!");
 
   p.hunger -= 15;
+  p.energy -= 10;
+  p.clean = Math.max(0,p.clean - 10);
   alert(p.name + " grew into a " + p.stage + "!");
   update();
 }
