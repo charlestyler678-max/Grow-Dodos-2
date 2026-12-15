@@ -69,6 +69,19 @@ progress {
   min-width: 90px;
 }
 .skin { font-size: 35px; }
+.variant-index {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
+  gap: 10px;
+}
+.variant {
+  background: #f0f8ff;
+  border: 1px solid #d8e9f2;
+  border-radius: 12px;
+  padding: 12px 8px;
+}
+.variant-emoji { font-size: 32px; }
+.variant-number { font-weight: bold; color: #438b68; }
 .small { color: #777; font-size: 13px; }
 </style>
 </head>
@@ -118,6 +131,12 @@ progress {
   </div>
 </div>
 
+<div class="panel">
+  <h2>📖 Dodo Variant Index</h2>
+  <p class="small">Discover all 9 Dodo variants and their hatch chances.</p>
+  <div id="variantIndex" class="variant-index"></div>
+</div>
+
 <script>
 let coins = 100;
 let eggs = 1;
@@ -154,6 +173,35 @@ function update() {
 
   let c = document.getElementById("collection");
   c.innerHTML = "";
+
+  let index = document.getElementById("variantIndex");
+  index.innerHTML = "";
+  skins.forEach((skin,i) => {
+    let card = document.createElement("div");
+    card.className = "variant";
+
+    let number = document.createElement("div");
+    number.className = "variant-number";
+    number.textContent = "#" + (i + 1);
+
+    let emoji = document.createElement("div");
+    emoji.className = "variant-emoji";
+    emoji.textContent = skin.emoji;
+
+    let name = document.createElement("b");
+    name.textContent = skin.name;
+
+    let rarity = document.createElement("div");
+    rarity.className = "small";
+    rarity.textContent = skin.rarity;
+
+    let chance = document.createElement("div");
+    chance.className = "small";
+    chance.textContent = skin.chance + "% hatch chance";
+
+    card.append(number,emoji,name,rarity,chance);
+    index.appendChild(card);
+  });
 
   pets.forEach((p,i) => {
     let div = document.createElement("div");
