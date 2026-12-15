@@ -35,8 +35,14 @@ h1 { margin: 5px; }
   box-shadow: 0 5px 12px #0002;
 }
 .dodo {
-  font-size: 105px;
-  margin: 15px;
+  width: min(250px, 75vw);
+  aspect-ratio: 1;
+  margin: 15px auto;
+  background-image: url('assets/dodo-sprite.jpg');
+  background-size: 300% 300%;
+  background-repeat: no-repeat;
+  background-position: 0 0;
+  border-radius: 24px;
   transition: .3s;
 }
 button {
@@ -180,7 +186,12 @@ function update() {
 
   if(selected >= 0 && pets[selected]) {
     let p = pets[selected];
-    document.getElementById("dodo").textContent = p.skin.emoji;
+    const dodoPortrait = document.getElementById("dodo");
+    dodoPortrait.textContent = "";
+    dodoPortrait.style.backgroundImage = "url('assets/dodo-sprite.jpg')";
+    dodoPortrait.style.backgroundPosition = portraitPosition(skins.indexOf(p.skin));
+    dodoPortrait.setAttribute("role", "img");
+    dodoPortrait.setAttribute("aria-label", p.skin.name + " Dodo");
     document.getElementById("name").textContent = p.name;
     document.getElementById("rarity").textContent =
       p.skin.name + " Skin | " + p.skin.rarity;
@@ -190,6 +201,12 @@ function update() {
     document.getElementById("hunger").value = p.hunger;
     document.getElementById("energy").value = p.energy;
     document.getElementById("clean").value = p.clean;
+  } else {
+    const dodoPortrait = document.getElementById("dodo");
+    dodoPortrait.textContent = "🦤";
+    dodoPortrait.style.backgroundImage = "none";
+    dodoPortrait.removeAttribute("role");
+    dodoPortrait.removeAttribute("aria-label");
   }
 
   let c = document.getElementById("collection");
