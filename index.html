@@ -149,7 +149,7 @@ progress{width:min(88%,440px);height:17px;display:block;margin:7px auto 3px;acce
 
 <div class="panel tab-panel" id="trackerTab" hidden>
   <h2>📊 Dodo Care Tracker</h2>
-  <p class="small">Check every Dodo's needs at a glance. Select a card to open that Dodo's care screen.</p>
+  <p class="small">Dodo capacity: <strong id="dodoCapacity">0 / 200</strong>. Select a card to open that Dodo's care screen. Sell Dodos you no longer need to make room for new arrivals.</p>
   <div id="dodoTracker" class="dodo-tracker"></div>
 </div>
 
@@ -388,7 +388,7 @@ function selectedTesterPet(){const el=document.getElementById("testerDodoSelect"
 function syncTesterCareInputs(){const i=selectedTesterPet(),p=i>=0?pets[i]:null;[["testerFullness",p?p.hunger:0],["testerHappiness",p?p.happy:0],["testerEnergy",p?p.energy:0],["testerClean",p?p.clean:0]].forEach(([id,v])=>{const el=document.getElementById(id);if(el)el.value=Math.round(v);});}
 function adjustTesterResource(dir){if(!testerMode)return;const type=document.getElementById("testerResource").value,n=Math.floor(Number(document.getElementById("testerAmount").value));if(!Number.isFinite(n)||n<1)return alert("Enter an amount greater than zero.");if(type==="coins")coins=Math.max(0,coins+dir*n);else if(type==="eggs")eggs=Math.max(0,eggs+dir*n);else food=Math.max(0,food+dir*n);update();}
 function addTesterSeeds(){if(!testerMode)return;const key=document.getElementById("testerSeedType").value;if(Object.prototype.hasOwnProperty.call(seeds,key)){seeds[key]+=10;update();}}
-function spawnTesterDodo(){if(!testerMode)return;const skin=skins.find(s=>s.name===document.getElementById("testerSkin").value);if(!skin)return;const stage=document.getElementById("testerStage").value,p={name:"Test "+skin.name+" "+(pets.length+1),skin,stage,xp:0,happy:0,hunger:0,energy:0,clean:0},m=maxStatsFor(p);p.happy=m.happy;p.hunger=m.fullness;p.energy=m.energy;p.clean=m.clean;pets.push(p);selected=pets.length-1;hatchCount++;document.getElementById("testerDodoSelect").value=String(selected);update();renderTesterControls();}
+function spawnTesterDodo(){if(!testerMode)return;if(pets.length>=200)return alert("The Dodo Tracker is full (200 / 200)!");const skin=skins.find(s=>s.name===document.getElementById("testerSkin").value);if(!skin)return;const stage=document.getElementById("testerStage").value,p={name:"Test "+skin.name+" "+(pets.length+1),skin,stage,xp:0,happy:0,hunger:0,energy:0,clean:0},m=maxStatsFor(p);p.happy=m.happy;p.hunger=m.fullness;p.energy=m.energy;p.clean=m.clean;pets.push(p);selected=pets.length-1;hatchCount++;document.getElementById("testerDodoSelect").value=String(selected);update();renderTesterControls();}
 function setTesterDodoStage(){const i=selectedTesterPet();if(i<0)return alert("Spawn a Dodo first.");const p=pets[i];p.stage=document.getElementById("testerStage").value;p.xp=0;const m=maxStatsFor(p);p.happy=Math.min(p.happy,m.happy);p.hunger=Math.min(p.hunger,m.fullness);p.energy=Math.min(p.energy,m.energy);p.clean=Math.min(p.clean,m.clean);selected=i;update();renderTesterControls();}
 function giveTesterXP(){const i=selectedTesterPet();if(i<0)return alert("Spawn a Dodo first.");const p=pets[i];if(p.stage==="Baby")p.stage="Teen";else if(p.stage==="Teen")p.stage="Adult";else return alert("Already fully grown.");p.xp=0;const m=maxStatsFor(p);p.happy=m.happy;p.hunger=m.fullness;p.energy=m.energy;p.clean=m.clean;selected=i;update();renderTesterControls();}
 function applyTesterCare(){const i=selectedTesterPet();if(i<0)return alert("Spawn a Dodo first.");const p=pets[i],m=maxStatsFor(p);p.hunger=Math.max(0,Math.min(m.fullness,Number(document.getElementById("testerFullness").value)||0));p.happy=Math.max(0,Math.min(m.happy,Number(document.getElementById("testerHappiness").value)||0));p.energy=Math.max(0,Math.min(m.energy,Number(document.getElementById("testerEnergy").value)||0));p.clean=Math.max(0,Math.min(m.clean,Number(document.getElementById("testerClean").value)||0));selected=i;update();syncTesterCareInputs();}
@@ -562,6 +562,8 @@ function portraitPosition(index) {
 }
 
 function update() {
+  const dodoCapacity = document.getElementById("dodoCapacity");
+  if(dodoCapacity) dodoCapacity.textContent = pets.length+" / 200";
   document.getElementById("coins").textContent = coins;
   document.getElementById("eggs").textContent = eggs;
 
@@ -758,6 +760,8 @@ function renderDodoTracker() {
     {key:"energy",label:"⚡ Energy",max:p=>maxStatsFor(p).energy},
     {key:"clean",label:"🛁 Cleanliness",max:p=>maxStatsFor(p).clean}
   ];
+  const capacity = document.getElementById("dodoCapacity");
+  if(capacity) capacity.textContent = pets.length+" / 200";
   tracker.innerHTML = "";
   pets.forEach((p,index) => {
     const card = document.createElement("article");
@@ -817,6 +821,16 @@ function renderDodoTracker() {
     note.className = "dodo-status-note"+(needsCare?" needs-care":"");
     note.textContent = needsCare ? "⚠️ Needs some care" : "✨ Doing well";
     card.appendChild(note);
+    const sellPrices = {Common:25,Uncommon:50,Rare:100,Epic:200,Legendary:400,Mythic:800};
+    const salePrice = sellPrices[p.skin.rarity] || 25;
+    const sellButton = document.createElement("button");
+    sellButton.type = "button";
+    sellButton.className = "sell-dodo-button";
+    sellButton.textContent = "🪙 Sell for "+salePrice+" coins";
+    sellButton.disabled = pets.length <= 1;
+    sellButton.title = pets.length <= 1 ? "Keep at least one Dodo" : "Sell this Dodo";
+    sellButton.addEventListener("click",event=>{event.stopPropagation();sellDodo(index);});
+    card.appendChild(sellButton);
     const openCare = () => {
       selected = index;
       update();
@@ -831,6 +845,7 @@ function renderDodoTracker() {
 }
 
 function hatch() {
+  if(pets.length >= 200) return alert("Your Dodo Tracker is full (200 / 200)! Sell a Dodo before hatching another.");
   if(eggs < 1) return alert("You need an egg!");
   eggs--;
 
@@ -868,6 +883,22 @@ function hatch() {
   selected = pets.length - 1;
   alert("You hatched a " + skin.rarity + " " + skin.name + " Dodo!");
   update();
+}
+
+function sellDodo(index) {
+  if(!Number.isInteger(index) || index < 0 || index >= pets.length) return;
+  if(pets.length <= 1) return alert("You must keep at least one Dodo on your island.");
+  const pet = pets[index];
+  const prices = {Common:25,Uncommon:50,Rare:100,Epic:200,Legendary:400,Mythic:800};
+  const price = prices[pet.skin.rarity] || 25;
+  if(!confirm("Sell "+pet.name+" ("+pet.skin.rarity+") for "+price+" coins? This cannot be undone.")) return;
+  pets.splice(index,1);
+  coins += price;
+  if(selected > index) selected--;
+  else if(selected === index) selected = Math.min(index,pets.length-1);
+  if(selected < 0 || selected >= pets.length) selected = pets.length-1;
+  update();
+  alert("Sold "+pet.name+" for "+price+" coins!");
 }
 
 function buyEgg() {
