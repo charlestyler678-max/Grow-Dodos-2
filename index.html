@@ -106,9 +106,6 @@ progress{width:min(88%,440px);height:17px;display:block;margin:7px auto 3px;acce
 </div>
 
 
-<p class="tester-footer">This is a client-side testing convenience, not secure authentication. Public game code can be inspected.</p>
-</section></div>
-
 <div class="panel tab-panel" id="hatchTab" hidden>
   <h2>🥚 Hatch a Dodo!</h2>
   <div style="font-size:65px">🥚</div>
@@ -178,7 +175,7 @@ progress{width:min(88%,440px);height:17px;display:block;margin:7px auto 3px;acce
   <div id="seedStorage" class="seed-grid"></div>
   <p class="food-note small">Every feeding uses 1 food and restores 25 fullness. Keep planting and harvesting to replenish your food supply!</p>
 </div>
-<div class="panel tab-panel" id="achievementsTab" hidden><h2>🏆 Island Achievements</h2><p>Celebrate your island milestones!</p><p id="achievementSummary" class="small" aria-live="polite">0 of 23 achievements unlocked</p><div id="achievementList"></div>
+<div class="panel tab-panel" id="achievementsTab" hidden><h2>🏆 Island Achievements</h2><p>Celebrate your island milestones!</p><p id="achievementSummary" class="small" aria-live="polite">0 of 23 achievements unlocked</p><div id="achievementList"></div></div>
 
 <div id="testerPanel" class="panel tab-panel tester-overlay" hidden role="region" aria-labelledby="testerTitle">
 <section class="tester-window">
@@ -192,7 +189,8 @@ progress{width:min(88%,440px);height:17px;display:block;margin:7px auto 3px;acce
 <section class="tester-card"><h3>🦤 Dodo Testing</h3><label>Variety<select id="testerSkin"></select></label><label>Stage<select id="testerStage"><option>Baby</option><option>Teen</option><option>Adult</option></select></label><button onclick="spawnTesterDodo()">Spawn Dodo</button><label>Selected Dodo<select id="testerDodoSelect" onchange="selectTesterDodo(this.value)"></select></label><button onclick="setTesterDodoStage()">Apply stage</button><button class="tester-secondary" onclick="giveTesterXP()">Give growth XP</button><div class="tester-care-grid"><label>Fullness<input id="testerFullness" type="number" min="0"></label><label>Happiness<input id="testerHappiness" type="number" min="0"></label><label>Energy<input id="testerEnergy" type="number" min="0"></label><label>Cleanliness<input id="testerClean" type="number" min="0"></label></div><button onclick="applyTesterCare()">Apply care values</button><button class="tester-secondary" onclick="maxTesterCare()">Max care bars</button></section>
 <section class="tester-card"><h3>🌾 Farm Testing</h3><button onclick="unlockTesterPlots()">Unlock all 12 plots</button><button onclick="finishTesterCrops()">Finish crop timers</button><button onclick="addTesterFarmSupplies()">Add 100 food and 25 of each seed</button></section>
 <section class="tester-card"><h3>🏆 Achievement Testing</h3><label>Achievement<select id="testerAchievement"></select></label><button onclick="unlockTesterAchievement()">Unlock selected achievement</button><button onclick="testerUnlockAllAchievements()">Test all 23 achievements</button><p class="tester-help">Rewards use the game's existing one-time payout system in the test save.</p></section>
-<section class="tester-card"><h3>💾 Save Management</h3><button onclick="exportTesterSave()">Download test save backup</button><label>Restore test save<input id="testerImportFile" type="file" accept="application/json,.json" onchange="importTesterSave(event)"></label><button class="tester-danger" onclick="resetTesterWorld()">Reset testing world</button><p class="tester-help">Resetting the testing world does not delete your normal island.</p></section></div></div>
+<section class="tester-card"><h3>💾 Save Management</h3><button onclick="exportTesterSave()">Download test save backup</button><label>Restore test save<input id="testerImportFile" type="file" accept="application/json,.json" onchange="importTesterSave(event)"></label><button class="tester-danger" onclick="resetTesterWorld()">Reset testing world</button><p class="tester-help">Resetting the testing world does not delete your normal island.</p><p class="tester-footer">This is a client-side testing convenience, not secure authentication. Public game code can be inspected.</p>
+</section></div>
 <div id="achievementToast" role="status" aria-live="polite"></div><div id="testerModeBadge" class="tester-mode-badge" hidden>🧪 TEST MODE · Ctrl + Shift + Y</div>
 
 <script>
