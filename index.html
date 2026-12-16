@@ -325,10 +325,32 @@ function applyStageStyle(element, stage) {
   element.classList.add("stage-" + stage.toLowerCase());
 }
 
+// Each rarity has distinct maximum care-bar capacities. Higher rarities
+// have larger reserves, while growing up still grants the existing bonuses.
+const rarityBarStats = {
+  Common:    {fullness:100,happy:100,energy:100,clean:100},
+  Uncommon:  {fullness:110,happy:110,energy:110,clean:110},
+  Rare:      {fullness:120,happy:120,energy:120,clean:120},
+  Epic:      {fullness:130,happy:130,energy:130,clean:130},
+  Legendary: {fullness:140,happy:140,energy:140,clean:140},
+  Mythic:    {fullness:150,happy:150,energy:150,clean:150}
+};
+
 function stageStats(stage) {
-  if(stage === "Adult") return {energy:120, happy:110};
-  if(stage === "Teen") return {energy:110, happy:100};
-  return {energy:100, happy:100};
+  if(stage === "Adult") return {energy:20,happy:10};
+  if(stage === "Teen") return {energy:10,happy:0};
+  return {energy:0,happy:0};
+}
+
+function maxStatsFor(p) {
+  const base = rarityBarStats[p.skin.rarity] || rarityBarStats.Common;
+  const growth = stageStats(p.stage);
+  return {
+    fullness:base.fullness,
+    happy:base.happy+growth.happy,
+    energy:base.energy+growth.energy,
+    clean:base.clean
+  };
 }
 
 function growthRewardText(stage) {
@@ -412,9 +434,9 @@ function update() {
       "<b>🎁 Growth Rewards</b>" +
       rewards.map(line => '<div class="reward-line">' + line + '</div>').join("") +
       (p.stage === "Adult" ? '<span class="stage-tag">👑 ADULT REWARD UNLOCKED</span>' : "");
-    const stats = stageStats(p.stage);
+    const stats = maxStatsFor(p);
     document.getElementById("happy").max = stats.happy;
-    document.getElementById("energy").max = stats.energy;
+    document.getElementById("energy").max = stats.energy;\n    document.getElementById("hunger").max = stats.fullness;\n    document.getElementById("clean").max = stats.clean;
     const xpBar = document.getElementById("xp");
     const xpText = document.getElementById("xpText");
     const xpNeeded = xpNeededFor(p);
@@ -425,7 +447,7 @@ function update() {
       : "Fully grown! 🎉";
     document.getElementById("happy").value = p.happy;
     document.getElementById("hunger").value = p.hunger;
-    const fullnessMissing = Math.max(0,100-p.hunger);
+    const fullnessMissing = Math.max(0,stats.fullness-p.hunger);
     const foodUnitsNeeded = Math.ceil(fullnessMissing/25);
     document.getElementById("foodNeededText").textContent = fullnessMissing===0 ? "Already full! ✨" : fullnessMissing + " fullness points needed · " + foodUnitsNeeded + " food to become full";
     document.getElementById("energy").value = p.energy;
@@ -446,7 +468,7 @@ function update() {
   const rarityLevels = ["Common","Uncommon","Rare","Epic","Legendary","Mythic"];
   const collectedRarities = new Set(pets.map(p => p.skin.rarity));
   const adultCount = pets.filter(p => p.stage === "Adult").length;
-  const perfectCare = pets.some(p => p.happy >= stageStats(p.stage).happy);
+  const perfectCare = pets.some(p => p.happy >= maxStatsFor(p).happy);
   const achievementData = [
     {id:"first-feather",group:"🥚 Collection",title:"🦤 First Feather",detail:"Hatch your first Dodo.",progress:pets.length,goal:1,unlocked:pets.length>=1},
     {id:"egg-collector",group:"🥚 Collection",title:"🥚 Egg Collector",detail:"Hatch 5 Dodos in total.",progress:hatchCount,goal:5,unlocked:hatchCount>=5},
@@ -576,10 +598,10 @@ function renderDodoTracker() {
     return;
   }
   const metrics = [
-    {key:"hunger",label:"🍎 Fullness",max:100},
-    {key:"happy",label:"❤️ Happiness",max:p=>stageStats(p.stage).happy},
-    {key:"energy",label:"⚡ Energy",max:p=>stageStats(p.stage).energy},
-    {key:"clean",label:"🛁 Cleanliness",max:100}
+    {key:"hunger",label:"🍎 Fullness",max:p=>maxStatsFor(p).fullness},
+    {key:"happy",label:"❤️ Happiness",max:p=>maxStatsFor(p).happy},
+    {key:"energy",label:"⚡ Energy",max:p=>maxStatsFor(p).energy},
+    {key:"clean",label:"🛁 Cleanliness",max:p=>maxStatsFor(p).clean}
   ];
   tracker.innerHTML = "";
   pets.forEach((p,index) => {
@@ -674,11 +696,16 @@ function hatch() {
     skin: skin,
     stage: "Baby",
     xp: 0,
-    happy: 50,
-    hunger: 50,
-    energy: 100,
-    clean: 100
+    happy: 0,
+    hunger: 0,
+    energy: 0,
+    clean: 0
   };
+  const startingStats = maxStatsFor(p);
+  p.happy = Math.round(startingStats.happy * 0.5);
+  p.hunger = Math.round(startingStats.fullness * 0.5);
+  p.energy = startingStats.energy;
+  p.clean = startingStats.clean;
 
   pets.push(p);
   hatchCount++;
@@ -716,8 +743,8 @@ function feed() {
   let p = pets[selected];
   food--;
   recordDailyCare();
-  p.hunger = Math.min(100,p.hunger + 25);
-  p.happy = Math.min(stageStats(p.stage).happy,p.happy + 5);
+  p.hunger = Math.min(maxStatsFor(p).fullness,p.hunger + 25);
+  p.happy = Math.min(maxStatsFor(p).happy,p.happy + 5);
   addXP(p, 20);
   coins += 5;
   update();
@@ -748,7 +775,7 @@ function play() {
   let p = pets[selected];
   recordDailyCare();
   if(p.energy < 10) return alert("Your Dodo is too tired to play. Let it rest first!");
-  p.happy = Math.min(stageStats(p.stage).happy,p.happy + 25);
+  p.happy = Math.min(maxStatsFor(p).happy,p.happy + 25);
   p.hunger = Math.max(0,p.hunger - 10);
   p.energy = Math.max(0,p.energy - 15);
   p.clean = Math.max(0,p.clean - 5);
@@ -761,8 +788,8 @@ function rest() {
   if(selected < 0) return;
   let p = pets[selected];
   recordDailyCare();
-  p.energy = Math.min(stageStats(p.stage).energy,p.energy + 35);
-  p.happy = Math.min(stageStats(p.stage).happy,p.happy + 5);
+  p.energy = Math.min(maxStatsFor(p).energy,p.energy + 35);
+  p.happy = Math.min(maxStatsFor(p).happy,p.happy + 5);
   addXP(p, 10);
   update();
 }
@@ -771,7 +798,7 @@ function bathe() {
   if(selected < 0) return;
   let p = pets[selected];
   recordDailyCare();
-  p.clean = Math.min(100,p.clean + 40);
+  p.clean = Math.min(maxStatsFor(p).clean,p.clean + 40);
   p.happy = Math.min(stageStats(p.stage).happy,p.happy + 5);
   p.energy = Math.max(0,p.energy - 5);
   addXP(p, 10);
