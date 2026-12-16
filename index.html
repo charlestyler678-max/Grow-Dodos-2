@@ -48,7 +48,7 @@ progress{width:min(88%,440px);height:17px;display:block;margin:7px auto 3px;acce
 .reward-panel{background:linear-gradient(120deg,#fff8df,#fff1bf);border:2px solid #f3d27a;border-radius:16px;padding:13px;margin:14px auto;text-align:left;max-width:440px}
 .reward-panel b{color:#8a6416}.reward-panel .reward-line{margin:6px 0;font-size:14px}
 .stage-tag{display:inline-block;background:#fff0b8;color:#795515;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:900;margin-top:5px}
-#achievementList p{background:#f1f9e9;border:1px solid #dcebd1;border-radius:14px;padding:12px;text-align:left;margin:8px 0}
+#achievementList .achievement-group{margin:18px 0;text-align:left}#achievementList .achievement-group h3{color:var(--deep);margin:12px 2px 8px}#achievementList .achievement-card{background:#f1f9e9;border:1px solid #dcebd1;border-radius:14px;padding:12px;text-align:left;margin:8px 0}#achievementList .achievement-card.locked{opacity:.7}#achievementList .achievement-progress{height:8px;background:#dcebd1;border-radius:99px;overflow:hidden;margin-top:9px}#achievementList .achievement-progress span{display:block;height:100%;background:linear-gradient(90deg,#159878,#ffd36b);border-radius:99px}#achievementToast{display:none;position:fixed;z-index:20;left:50%;bottom:20px;transform:translateX(-50%);width:min(92%,420px);padding:14px 18px;background:#075c52;color:white;border:2px solid #ffd36b;border-radius:16px;box-shadow:0 8px 28px #143e2c55;font-weight:800}#achievementToast.show{display:block;animation:toastIn .35s ease}@keyframes toastIn{from{opacity:0;transform:translate(-50%,12px)}to{opacity:1;transform:translate(-50%,0)}}
 @keyframes growthBurst{0%,100%{transform:scale(1)}35%{transform:scale(1.12);filter:brightness(1.3);box-shadow:0 0 0 12px #ffe28a99,0 0 35px #ffdf70}}
 .dodo.growth-burst{animation:growthBurst .9s ease}
 @media(max-width:480px){header:before,header:after{font-size:40px;top:4px}.tab-bar{gap:6px;padding:9px 5px}.tab-bar button{font-size:13px;padding:9px 11px}.stats{gap:7px}.stats span{padding:8px 12px}.panel{border-radius:20px}}
@@ -120,7 +120,8 @@ progress{width:min(88%,440px);height:17px;display:block;margin:7px auto 3px;acce
   <div id="variantIndex" class="variant-index"></div>
 </div>
 
-<div class="panel tab-panel" id="achievementsTab" hidden><h2>🏆 Island Achievements</h2><p>Celebrate your island milestones!</p><div id="achievementList"></div></div>
+<div class="panel tab-panel" id="achievementsTab" hidden><h2>🏆 Island Achievements</h2><p>Celebrate your island milestones!</p><p id="achievementSummary" class="small" aria-live="polite">0 of 14 achievements unlocked</p><div id="achievementList"></div></div>
+<div id="achievementToast" role="status" aria-live="polite"></div>
 
 <script>
 let coins = 100;
@@ -145,7 +146,101 @@ const skins = [
   {name:"Regalis", emoji:"👑", rarity:"Mythic", chance:0.5}
 ];
 
-// Higher-rarity Dodos need more experience to reach each growth stage.
+// Save game progress locally so Dodos, coins, eggs and achievement progress
+// remain available when the player returns to this browser.
+const GAME_SAVE_KEY = "growDodos2Save_v1";
+let hatchCount = 0;
+let lastCareDate = "";
+let careStreak = 0;
+let unlockedAchievementIds = [];
+let toastQueue = [];
+let toastShowing = false;
+
+function saveGame() {
+  try {
+    localStorage.setItem(GAME_SAVE_KEY, JSON.stringify({
+      coins, eggs, pets, selected, hatchCount, lastCareDate, careStreak,
+      unlockedAchievementIds
+    }));
+  } catch(error) {
+    console.warn("Game progress could not be saved in this browser:", error);
+  }
+}
+
+function loadGame() {
+  try {
+    const raw = localStorage.getItem(GAME_SAVE_KEY);
+    if(!raw) return;
+    const saved = JSON.parse(raw);
+    if(!saved || !Array.isArray(saved.pets)) return;
+    coins = Number.isFinite(saved.coins) ? saved.coins : coins;
+    eggs = Number.isFinite(saved.eggs) ? saved.eggs : eggs;
+    pets = saved.pets.map(p => {
+      const skin = skins.find(item => item.name === (p.skin && p.skin.name));
+      if(!skin || !["Baby","Teen","Adult"].includes(p.stage)) return null;
+      return {
+        name: String(p.name || "Dodo").slice(0,20), skin, stage:p.stage,
+        xp:Number.isFinite(p.xp) ? p.xp : 0,
+        happy:Number.isFinite(p.happy) ? p.happy : 50,
+        hunger:Number.isFinite(p.hunger) ? p.hunger : 50,
+        energy:Number.isFinite(p.energy) ? p.energy : 100,
+        clean:Number.isFinite(p.clean) ? p.clean : 100
+      };
+    }).filter(Boolean);
+    selected = Number.isInteger(saved.selected) && saved.selected >= 0 && saved.selected < pets.length ? saved.selected : (pets.length ? 0 : -1);
+    hatchCount = Number.isFinite(saved.hatchCount) ? saved.hatchCount : pets.length;
+    lastCareDate = typeof saved.lastCareDate === "string" ? saved.lastCareDate : "";
+    careStreak = Number.isFinite(saved.careStreak) ? saved.careStreak : 0;
+    unlockedAchievementIds = Array.isArray(saved.unlockedAchievementIds) ? saved.unlockedAchievementIds : [];
+  } catch(error) {
+    console.warn("Saved game data could not be loaded; starting a fresh island.", error);
+  }
+}
+
+function localDateKey(date = new Date()) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth()+1).padStart(2,"0");
+  const d = String(date.getDate()).padStart(2,"0");
+  return y + "-" + m + "-" + d;
+}
+
+function dayDifference(fromKey, toKey) {
+  if(!fromKey || !toKey) return Infinity;
+  const parse = key => {
+    const parts = key.split("-").map(Number);
+    return Date.UTC(parts[0],parts[1]-1,parts[2]);
+  };
+  return Math.round((parse(toKey)-parse(fromKey))/86400000);
+}
+
+function recordDailyCare() {
+  const today = localDateKey();
+  if(lastCareDate === today) return;
+  const gap = dayDifference(lastCareDate,today);
+  careStreak = gap === 1 ? careStreak + 1 : 1;
+  lastCareDate = today;
+}
+
+function showAchievementToast(message) {
+  toastQueue.push(message);
+  if(toastShowing) return;
+  const toast = document.getElementById("achievementToast");
+  const showNext = () => {
+    if(!toastQueue.length) { toastShowing = false; return; }
+    toastShowing = true;
+    toast.textContent = toastQueue.shift();
+    toast.classList.add("show");
+    window.setTimeout(() => {
+      toast.classList.remove("show");
+      window.setTimeout(showNext,250);
+    },2600);
+  };
+  showNext();
+}
+
+loadGame();
+
+// Higher-rarity Dodos need more experience to reach each growth stage to reach each growth stage.
 const growthXP = {
   Common:    {baby:100, teen:200},
   Uncommon:  {baby:125, teen:250},
@@ -276,19 +371,57 @@ function update() {
     dodoPortrait.removeAttribute("aria-label");
   }
 
+  const uniqueVarieties = new Set(pets.map(p => p.skin.name));
+  const rarityLevels = ["Common","Uncommon","Rare","Epic","Legendary","Mythic"];
+  const collectedRarities = new Set(pets.map(p => p.skin.rarity));
+  const adultCount = pets.filter(p => p.stage === "Adult").length;
+  const perfectCare = pets.some(p => p.happy >= stageStats(p.stage).happy);
   const achievementData = [
-    {title:"🦤 First Feather", detail:"Hatch your first Dodo.", unlocked:pets.length >= 1},
-    {title:"🌱 Growing Up", detail:"Raise a Dodo to Teen.", unlocked:pets.some(p => p.stage === "Teen" || p.stage === "Adult")},
-    {title:"👑 Fully Grown", detail:"Raise a Dodo to Adult.", unlocked:pets.some(p => p.stage === "Adult")},
-    {title:"💎 Rare Discovery", detail:"Find a Rare or higher Dodo.", unlocked:pets.some(p => ["Rare","Epic","Legendary","Mythic"].includes(p.skin.rarity))}
+    {id:"first-feather",group:"🥚 Collection",title:"🦤 First Feather",detail:"Hatch your first Dodo.",progress:pets.length,goal:1,unlocked:pets.length>=1},
+    {id:"egg-collector",group:"🥚 Collection",title:"🥚 Egg Collector",detail:"Hatch 5 Dodos in total.",progress:hatchCount,goal:5,unlocked:hatchCount>=5},
+    {id:"dodo-family",group:"🥚 Collection",title:"🦤 Dodo Family",detail:"Build a collection of 5 Dodos.",progress:pets.length,goal:5,unlocked:pets.length>=5},
+    {id:"colourful-collection",group:"🥚 Collection",title:"🌈 Colourful Collection",detail:"Collect 5 different Dodo varieties.",progress:uniqueVarieties.size,goal:5,unlocked:uniqueVarieties.size>=5},
+    {id:"full-house",group:"🥚 Collection",title:"🏝️ Full House",detail:"Collect all 13 Dodo varieties.",progress:uniqueVarieties.size,goal:13,unlocked:uniqueVarieties.size===13},
+    {id:"rare-discovery",group:"✨ Rarity",title:"💎 Rare Discovery",detail:"Find a Rare or higher Dodo.",progress:pets.some(p=>["Rare","Epic","Legendary","Mythic"].includes(p.skin.rarity))?1:0,goal:1,unlocked:pets.some(p=>["Rare","Epic","Legendary","Mythic"].includes(p.skin.rarity))},
+    {id:"rarity-hunter",group:"✨ Rarity",title:"💎 Rarity Hunter",detail:"Collect a Dodo from every rarity category.",progress:collectedRarities.size,goal:rarityLevels.length,unlocked:rarityLevels.every(level=>collectedRarities.has(level))},
+    {id:"mythical-encounter",group:"✨ Rarity",title:"👑 Mythical Encounter",detail:"Hatch a Regalis Dodo.",progress:pets.some(p=>p.skin.name==="Regalis")?1:0,goal:1,unlocked:pets.some(p=>p.skin.name==="Regalis")},
+    {id:"growing-up",group:"🌱 Growth",title:"🌱 Growing Up",detail:"Raise a Dodo to Teen.",progress:pets.some(p=>p.stage==="Teen"||p.stage==="Adult")?1:0,goal:1,unlocked:pets.some(p=>p.stage==="Teen"||p.stage==="Adult")},
+    {id:"fully-grown",group:"🌱 Growth",title:"👑 Fully Grown",detail:"Raise a Dodo to Adult.",progress:pets.some(p=>p.stage==="Adult")?1:0,goal:1,unlocked:pets.some(p=>p.stage==="Adult")},
+    {id:"master-breeder",group:"🌱 Growth",title:"🌱 Master Breeder",detail:"Raise 10 Dodos to adulthood.",progress:adultCount,goal:10,unlocked:adultCount>=10},
+    {id:"perfect-care",group:"❤️ Care",title:"❤️ Perfect Care",detail:"Reach maximum happiness with a Dodo.",progress:perfectCare?1:0,goal:1,unlocked:perfectCare},
+    {id:"dedicated-keeper",group:"❤️ Care",title:"📅 Dedicated Keeper",detail:"Care for a Dodo on 7 consecutive days.",progress:Math.min(careStreak,7),goal:7,unlocked:careStreak>=7},
+    {id:"tropical-legend",group:"🏆 Special",title:"🏆 Tropical Legend",detail:"Unlock every other achievement.",progress:0,goal:13,unlocked:false}
   ];
-  document.getElementById("achievementList").innerHTML = achievementData.map(a =>
-    '<p style="opacity:' + (a.unlocked ? "1" : ".55") + '">' +
-    (a.unlocked ? "✅ " : "🔒 ") + "<b>" + a.title + "</b> — " + a.detail +
-    (a.unlocked ? ' <span class="stage-tag">UNLOCKED</span>' : ' <span class="small">Locked</span>') +
-    "</p>"
-  ).join("");
+  const otherAchievements = achievementData.filter(a=>a.id!=="tropical-legend");
+  const tropicalLegend = otherAchievements.every(a=>a.unlocked);
+  const legend = achievementData.find(a=>a.id==="tropical-legend");
+  legend.unlocked = tropicalLegend;
+  legend.progress = otherAchievements.filter(a=>a.unlocked).length;
 
+  achievementData.forEach(a => {
+    if(a.unlocked && !unlockedAchievementIds.includes(a.id)) {
+      unlockedAchievementIds.push(a.id);
+      showAchievementToast("🏆 Achievement unlocked: " + a.title);
+    }
+  });
+  const unlockedCount = achievementData.filter(a=>a.unlocked).length;
+  document.getElementById("achievementSummary").textContent = unlockedCount + " of " + achievementData.length + " achievements unlocked";
+  const groups = ["🥚 Collection","🌱 Growth","❤️ Care","✨ Rarity","🏆 Special"];
+  document.getElementById("achievementList").innerHTML = groups.map(group => {
+    const entries = achievementData.filter(a=>a.group===group);
+    if(!entries.length) return "";
+    return '<section class="achievement-group"><h3>' + group + '</h3>' + entries.map(a => {
+      const percent = Math.max(0,Math.min(100,(a.progress/a.goal)*100));
+      const progressText = a.goal===1 ? (a.unlocked ? "Completed" : "Not yet unlocked") : a.progress + " / " + a.goal;
+      return '<div class="achievement-card ' + (a.unlocked ? "unlocked" : "locked") + '">' +
+        (a.unlocked ? "✅ " : "🔒 ") + '<b>' + a.title + '</b> — ' + a.detail +
+        '<div class="small">' + (a.unlocked ? "UNLOCKED" : progressText) + '</div>' +
+        '<div class="achievement-progress" aria-label="' + progressText + '"><span style="width:' + percent + '%"></span></div>' +
+      '</div>';
+    }).join("") + '</section>';
+  }).join("");
+
+  saveGame();
   let c = document.getElementById("collection");
   c.innerHTML = "";
 
@@ -377,6 +510,7 @@ function hatch() {
   };
 
   pets.push(p);
+  hatchCount++;
   selected = pets.length - 1;
   alert("You hatched a " + skin.rarity + " " + skin.name + " Dodo!");
   update();
@@ -408,6 +542,7 @@ function addXP(p, amount) {
 function feed() {
   if(selected < 0) return;
   let p = pets[selected];
+  recordDailyCare();
   p.hunger = Math.min(100,p.hunger + 25);
   p.happy = Math.min(stageStats(p.stage).happy,p.happy + 5);
   addXP(p, 20);
@@ -418,6 +553,7 @@ function feed() {
 function play() {
   if(selected < 0) return;
   let p = pets[selected];
+  recordDailyCare();
   if(p.energy < 10) return alert("Your Dodo is too tired to play. Let it rest first!");
   p.happy = Math.min(stageStats(p.stage).happy,p.happy + 25);
   p.hunger = Math.max(0,p.hunger - 10);
@@ -431,6 +567,7 @@ function play() {
 function rest() {
   if(selected < 0) return;
   let p = pets[selected];
+  recordDailyCare();
   p.energy = Math.min(stageStats(p.stage).energy,p.energy + 35);
   p.happy = Math.min(stageStats(p.stage).happy,p.happy + 5);
   addXP(p, 10);
@@ -440,6 +577,7 @@ function rest() {
 function bathe() {
   if(selected < 0) return;
   let p = pets[selected];
+  recordDailyCare();
   p.clean = Math.min(100,p.clean + 40);
   p.happy = Math.min(stageStats(p.stage).happy,p.happy + 5);
   p.energy = Math.max(0,p.energy - 5);
@@ -459,6 +597,7 @@ function renameDodo() {
 loadApprovedDodoSprites().then(count => {
   console.info("Loaded " + count + " approved individual Dodo sprites.");
   update();
+  saveGame();
 }).catch(error => {
   console.error("Approved Dodo sprites could not be loaded:", error);
   update();
