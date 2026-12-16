@@ -90,7 +90,7 @@ progress{width:min(88%,440px);height:17px;display:block;margin:7px auto 3px;acce
 #testerPanel .tester-window{max-width:none;min-height:0;margin:0;background:transparent;border:0;border-radius:0;padding:0;box-shadow:none;animation:none}
 #testerPanel .tester-world-scene{display:none}
 #testerPanel .tester-header{background:linear-gradient(115deg,#08766b,#16a078 58%,#79c86c);border-bottom:4px solid #f6d477}
-.quest-section{margin:18px 0;text-align:left}.quest-section h3{color:var(--deep)}.quest-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.quest-card{background:linear-gradient(155deg,#f3fbeb,#fff8df);border:1px solid #d6e8cb;border-radius:15px;padding:13px;text-align:left}.quest-card.completed{border-color:#e6c66a}.quest-card h4{margin:0 0 6px;color:#176b58}.quest-card p{margin:5px 0;font-size:13px}.quest-progress{height:9px;background:#dce9dc;border-radius:99px;overflow:hidden;margin:9px 0}.quest-progress span{display:block;height:100%;background:linear-gradient(90deg,#159878,#ffd36b)}.quest-card button{width:100%;margin:8px 0 0}.quest-clock{font-size:12px;color:var(--muted);font-weight:800}.quest-keepsakes{background:#fff8df;border:1px solid #ead99e;border-radius:14px;padding:12px;margin-top:15px;text-align:left}</style>
+.quest-section{margin:18px 0;text-align:left}.quest-section h3{color:var(--deep)}.quest-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.quest-card{background:linear-gradient(155deg,#f3fbeb,#fff8df);border:1px solid #d6e8cb;border-radius:15px;padding:13px;text-align:left}.quest-card.completed{border-color:#e6c66a}.quest-card h4{margin:0 0 6px;color:#176b58}.quest-card p{margin:5px 0;font-size:13px}.quest-progress{height:9px;background:#dce9dc;border-radius:99px;overflow:hidden;margin:9px 0}.quest-progress span{display:block;height:100%;background:linear-gradient(90deg,#159878,#ffd36b)}.quest-card button{width:100%;margin:8px 0 0}.quest-clock{font-size:12px;color:var(--muted);font-weight:800}.quest-keepsakes{background:#fff8df;border:1px solid #ead99e;border-radius:14px;padding:12px;margin-top:15px;text-align:left}.keepsake-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin-top:16px}.keepsake-card{background:#f1f9e9;border:1px solid #dcebd1;border-radius:15px;padding:14px;text-align:center;min-height:170px}.keepsake-card.locked{opacity:.68;filter:saturate(.55)}.keepsake-icon{font-size:42px;line-height:1.35}.keepsake-card h3{font-size:15px;color:var(--deep);margin:7px 0}.keepsake-card p{font-size:12px;margin:5px 0}.keepsake-status{font-weight:900;color:#176b58;font-size:12px}.keepsake-card.locked .keepsake-status{color:#777}</style>
 </head>
 <body>
 
@@ -98,7 +98,7 @@ progress{width:min(88%,440px);height:17px;display:block;margin:7px auto 3px;acce
 <h1>🦤 GROW DODOS 2 🥥</h1>
 <p>Your tropical island adventure — hatch, raise & collect!</p>
 </header>
-<nav class="tab-bar" role="tablist" aria-label="Game sections"><button onclick="showTab('homeTab',this)" role="tab" aria-selected="true">🏝️ Home</button><button onclick="showTab('trackerTab',this)" role="tab" aria-selected="false">📊 Dodo Tracker</button><button onclick="showTab('hatchTab',this)" role="tab" aria-selected="false">🥚 Hatch</button><button onclick="showTab('collectionTab',this)" role="tab" aria-selected="false">🎨 Collection</button><button onclick="showTab('indexTab',this)" role="tab" aria-selected="false">📖 Variant Index</button><button onclick="showTab('farmTab',this)" role="tab" aria-selected="false">🌾 Farm</button><button onclick="showTab('achievementsTab',this)" role="tab" aria-selected="false">🏆 Achievements</button><button onclick="showTab('questsTab',this)" role="tab" aria-selected="false">🗺️ Quests</button><button id="testerTabButton" onclick="showTab('testerPanel',this)" role="tab" aria-selected="false" hidden>🧪 Tester Tools</button></nav>
+<nav class="tab-bar" role="tablist" aria-label="Game sections"><button onclick="showTab('homeTab',this)" role="tab" aria-selected="true">🏝️ Home</button><button onclick="showTab('trackerTab',this)" role="tab" aria-selected="false">📊 Dodo Tracker</button><button onclick="showTab('hatchTab',this)" role="tab" aria-selected="false">🥚 Hatch</button><button onclick="showTab('collectionTab',this)" role="tab" aria-selected="false">🎨 Collection</button><button onclick="showTab('indexTab',this)" role="tab" aria-selected="false">📖 Variant Index</button><button onclick="showTab('farmTab',this)" role="tab" aria-selected="false">🌾 Farm</button><button onclick="showTab('achievementsTab',this)" role="tab" aria-selected="false">🏆 Achievements</button><button onclick="showTab('questsTab',this)" role="tab" aria-selected="false">🗺️ Quests</button><button onclick="showTab('keepsakesTab',this)" role="tab" aria-selected="false">🏝️ Keepsakes</button><button id="testerTabButton" onclick="showTab('testerPanel',this)" role="tab" aria-selected="false" hidden>🧪 Tester Tools</button></nav>
 <div class="stats">
   <span>🪙 Coins: <span id="coins">100</span></span>
   <span>🥚 Eggs: <span id="eggs">1</span></span>
@@ -177,7 +177,7 @@ progress{width:min(88%,440px);height:17px;display:block;margin:7px auto 3px;acce
 </div>
 <div class="panel tab-panel" id="achievementsTab" hidden><h2>🏆 Island Achievements</h2><p>Celebrate your island milestones!</p><p id="achievementSummary" class="small" aria-live="polite">0 of 23 achievements unlocked</p><div id="achievementList"></div></div>
 
-<div class="panel tab-panel" id="questsTab" hidden><h2>🗺️ Island Quest Board</h2><p class="small">Three fresh daily challenges arrive at your local midnight. Weekly challenges refresh every Monday.</p><section class="quest-section"><h3>☀️ Daily Challenges</h3><p class="quest-clock" id="dailyQuestClock"></p><div id="dailyQuestList" class="quest-grid"></div></section><section class="quest-section"><h3>🌴 Weekly Challenges</h3><p class="quest-clock" id="weeklyQuestClock"></p><div id="weeklyQuestList" class="quest-grid"></div></section><section class="quest-keepsakes"><b>🏝️ Island Keepsakes</b><div id="questKeepsakes"></div></section></div><div id="testerPanel" class="panel tab-panel tester-overlay" hidden role="region" aria-labelledby="testerTitle">
+<div class="panel tab-panel" id="questsTab" hidden><h2>🗺️ Island Quest Board</h2><p class="small">Three fresh daily challenges arrive at your local midnight. Weekly challenges refresh every Monday.</p><section class="quest-section"><h3>☀️ Daily Challenges</h3><p class="quest-clock" id="dailyQuestClock"></p><div id="dailyQuestList" class="quest-grid"></div></section><section class="quest-section"><h3>🌴 Weekly Challenges</h3><p class="quest-clock" id="weeklyQuestClock"></p><div id="weeklyQuestList" class="quest-grid"></div></section><section class="quest-keepsakes"><b>🏝️ Island Keepsakes</b><div id="questKeepsakes"></div></section></div><div class="panel tab-panel" id="keepsakesTab" hidden><h2>🏝️ Island Keepsake Collection</h2><p class="small">Collect all 12 treasures across your tropical adventure. Keepsakes are permanent and never disappear when quests reset.</p><p id="keepsakeSummary" class="small" aria-live="polite">0 of 12 keepsakes collected</p><div id="keepsakeCollection" class="keepsake-grid"></div></div><div id="testerPanel" class="panel tab-panel tester-overlay" hidden role="region" aria-labelledby="testerTitle">
 <section class="tester-window">
 <header class="tester-header"><div><h2 id="testerTitle">🧪 Tester Tools</h2><p>Same island experience · Separate testing save</p></div><button class="tester-close" onclick="closeTesterPanel()">↩ Return to Normal Island</button></header>
 <div class="tester-world-scene"><div class="tester-scene-sun">☀️</div><div class="tester-scene-palms">🌴　　🌺　　🌴</div><div class="tester-scene-copy"><span>YOUR DEVELOPMENT ISLAND</span><h3>Experiment. Hatch. Grow. Explore.</h3><p>This world has its own save. Your normal island stays safe.</p></div><div class="tester-scene-sand"></div></div>
@@ -239,8 +239,57 @@ let harvestedCropTypes = [];
 let rewardedAchievementIds = [];
 let toastQueue = [];
 let toastShowing = false;
-let questState={dailyKey:"",weeklyKey:"",daily:[],weekly:[],keepsakes:[]};
+let questState={dailyKey:"",weeklyKey:"",daily:[],weekly:[],keepsakes:[],keepsakeProgress:{dailyClaims:0,weeklyClaims:0,pineappleHarvests:0}};
 
+
+
+const keepsakeCatalog=[
+{id:"tropical-garden-statue",name:"Tropical Garden Statue",icon:"🗿",detail:"A tribute to your growing island garden.",how:"Complete the Farming Champion weekly challenge."},
+{id:"mini-palm-tree",name:"Mini Palm Tree",icon:"🌴",detail:"A tiny reminder of sunny island days.",how:"Claim 10 daily quests."},
+{id:"golden-dodo-egg",name:"Golden Dodo Egg",icon:"🥚",detail:"A precious egg celebrating your growing flock.",how:"Hatch 25 Dodos in total."},
+{id:"island-fountain",name:"Island Fountain",icon:"⛲",detail:"A peaceful centrepiece for your island.",how:"Complete 10 weekly challenges."},
+{id:"rainbow-seashell",name:"Rainbow Seashell",icon:"🐚",detail:"A colourful treasure from the shore.",how:"Claim 25 daily quests."},
+{id:"beach-hut",name:"Beach Hut",icon:"🏠",detail:"A cosy hideaway beside the ocean.",how:"Complete 25 weekly challenges."},
+{id:"golden-pineapple",name:"Golden Pineapple",icon:"🍍",detail:"A shining prize for dedicated pineapple farming.",how:"Harvest 100 pineapples."},
+{id:"crystal-butterfly",name:"Crystal Butterfly",icon:"🦋",detail:"A rare treasure born from a thriving farm.",how:"Harvest all four crop varieties and recover 25 seeds."},
+{id:"island-treasure-chest",name:"Island Treasure Chest",icon:"🧰",detail:"A grand reward for long-term island adventures.",how:"Complete 50 weekly challenges."},
+{id:"rainbow-arch",name:"Rainbow Arch",icon:"🌈",detail:"A celebration of every fully grown Dodo variety.",how:"Raise all 13 Dodo varieties to Adult."},
+{id:"dodo-crystal",name:"Dodo Crystal",icon:"💎",detail:"A magical crystal tied to the rarest Dodo.",how:"Hatch a Regalis Mythic Dodo."},
+{id:"royal-dodo-crown",name:"Royal Dodo Crown",icon:"👑",detail:"The ultimate symbol of a true island champion.",how:"Unlock all 23 achievements, including Tropical Legend."}
+];
+function unlockKeepsake(id){if(testerMode)return;ensureQuestCycles();if(!questState.keepsakes.includes(id)){questState.keepsakes.push(id);const item=keepsakeCatalog.find(k=>k.id===id);showAchievementToast("🏝️ Keepsake collected: "+(item?item.name:id)+"!");saveGame();}}
+function checkKeepsakeUnlocks(achievementData){
+ if(testerMode)return;
+ const p=questState.keepsakeProgress||(questState.keepsakeProgress={dailyClaims:0,weeklyClaims:0,pineappleHarvests:0});
+ if(questState.weekly.some(q=>q.id==="weeklyfarm"&&q.claimed))unlockKeepsake("tropical-garden-statue");
+ if(p.dailyClaims>=10)unlockKeepsake("mini-palm-tree");
+ if(hatchCount>=25)unlockKeepsake("golden-dodo-egg");
+ if(p.weeklyClaims>=10)unlockKeepsake("island-fountain");
+ if(p.dailyClaims>=25)unlockKeepsake("rainbow-seashell");
+ if(p.weeklyClaims>=25)unlockKeepsake("beach-hut");
+ if(p.pineappleHarvests>=100)unlockKeepsake("golden-pineapple");
+ if(Object.keys(cropTypes).every(k=>harvestedCropTypes.includes(k))&&seedsRecovered>=25)unlockKeepsake("crystal-butterfly");
+ if(p.weeklyClaims>=50)unlockKeepsake("island-treasure-chest");
+ if(skins.every(skin=>pets.some(pet=>pet.skin.name===skin.name&&pet.stage==="Adult")))unlockKeepsake("rainbow-arch");
+ if(pets.some(pet=>pet.skin.name==="Regalis"))unlockKeepsake("dodo-crystal");
+ const legend=achievementData.find(a=>a.id==="tropical-legend");
+ if(legend&&legend.unlocked&&achievementData.length===23&&achievementData.every(a=>a.unlocked))unlockKeepsake("royal-dodo-crown");
+}
+function renderKeepsakes(){
+ const grid=document.getElementById("keepsakeCollection");if(!grid)return;
+ const owned=questState.keepsakes||[];
+ document.getElementById("keepsakeSummary").textContent=owned.length+" of "+keepsakeCatalog.length+" keepsakes collected";
+ grid.innerHTML="";
+ keepsakeCatalog.forEach(item=>{
+  const collected=owned.includes(item.id),card=document.createElement("article");card.className="keepsake-card"+(collected?"":" locked");
+  const icon=document.createElement("div");icon.className="keepsake-icon";icon.textContent=collected?item.icon:"❔";
+  const name=document.createElement("h3");name.textContent=item.name;
+  const detail=document.createElement("p");detail.textContent=collected?item.detail:"A keepsake waiting to be discovered.";
+  const how=document.createElement("p");how.textContent="How to earn: "+item.how;
+  const status=document.createElement("div");status.className="keepsake-status";status.textContent=collected?"✅ COLLECTED":"🔒 NOT YET COLLECTED";
+  card.append(icon,name,detail,how,status);grid.appendChild(card);
+ });
+}
 
 const dailyQuestPool=[
 {id:"feed",title:"🍎 Caring Keeper",detail:"Feed Dodos 5 times.",metric:"feed",goal:5,reward:{type:"coins",amount:25,label:"25 coins"}},
@@ -266,7 +315,7 @@ function questWeek(){const n=new Date(),d=new Date(n.getFullYear(),n.getMonth(),
 function questPick(pool,key,count){let seed=0;for(let i=0;i<key.length;i++)seed=(seed*31+key.charCodeAt(i))>>>0;const a=pool.slice();for(let i=a.length-1;i>0;i--){seed=(seed*1664525+1013904223)>>>0;const j=seed%(i+1);[a[i],a[j]]=[a[j],a[i]];}return a.slice(0,count).map(q=>({...q,progress:0,claimed:false}));}
 function ensureQuestCycles(){const d=questDay(),w=questWeek();let changed=false;if(questState.dailyKey!==d){questState.dailyKey=d;questState.daily=questPick(dailyQuestPool,d,3);changed=true;}if(questState.weeklyKey!==w){questState.weeklyKey=w;questState.weekly=questPick(weeklyQuestPool,w,3);changed=true;}if(!Array.isArray(questState.keepsakes))questState.keepsakes=[];if(changed)saveGame();}
 function trackQuest(metric,amount=1){if(testerMode)return;ensureQuestCycles();let changed=false;for(const q of [...questState.daily,...questState.weekly])if(q.metric===metric&&!q.claimed){q.progress=Math.min(q.goal,(q.progress||0)+amount);changed=true;}if(changed){saveGame();renderQuests();}}
-function claimQuest(period,id){if(testerMode)return;ensureQuestCycles();const q=(period==="daily"?questState.daily:questState.weekly).find(x=>x.id===id);if(!q||q.claimed||q.progress<q.goal)return;q.claimed=true;const r=q.reward;if(r.type==="coins")coins+=r.amount;if(r.type==="eggs")eggs+=r.amount;if(r.type==="seeds"){const keys=Object.keys(seeds);for(let i=0;i<r.amount;i++)seeds[keys[i%keys.length]]++;}if(r.type==="keepsake"&&!questState.keepsakes.includes(r.amount))questState.keepsakes.push(r.amount);saveGame();update();}
+function claimQuest(period,id){if(testerMode)return;ensureQuestCycles();const q=(period==="daily"?questState.daily:questState.weekly).find(x=>x.id===id);if(!q||q.claimed||q.progress<q.goal)return;q.claimed=true;const r=q.reward;if(r.type==="coins")coins+=r.amount;if(r.type==="eggs")eggs+=r.amount;if(r.type==="seeds"){const keys=Object.keys(seeds);for(let i=0;i<r.amount;i++)seeds[keys[i%keys.length]]++;}if(r.type==="keepsake"&&!questState.keepsakes.includes(r.amount))questState.keepsakes.push(r.amount);const kp=questState.keepsakeProgress||(questState.keepsakeProgress={dailyClaims:0,weeklyClaims:0,pineappleHarvests:0});if(period==="daily")kp.dailyClaims++;else kp.weeklyClaims++;checkKeepsakeUnlocks([]);saveGame();update();}
 function drawQuestList(period){const el=document.getElementById(period+"QuestList");if(!el)return;const list=period==="daily"?questState.daily:questState.weekly;el.innerHTML="";list.forEach(q=>{const done=q.progress>=q.goal,card=document.createElement("article");card.className="quest-card"+(done?" completed":"");const h=document.createElement("h4");h.textContent=q.title;const p=document.createElement("p");p.textContent=q.detail;const reward=document.createElement("p");reward.textContent="Reward: "+q.reward.label;const bar=document.createElement("div");bar.className="quest-progress";const fill=document.createElement("span");fill.style.width=Math.min(100,q.progress/q.goal*100)+"%";bar.appendChild(fill);const status=document.createElement("p");status.className="small";status.textContent=Math.min(q.progress,q.goal)+" / "+q.goal+" · "+(q.claimed?"Reward claimed":done?"Challenge complete":"In progress");const b=document.createElement("button");b.textContent=q.claimed?"Claimed":done?"Claim reward":"Keep going";b.disabled=!done||q.claimed;b.addEventListener("click",()=>claimQuest(period,q.id));card.append(h,p,reward,bar,status,b);el.appendChild(card);});}
 function renderQuests(){if(!document.getElementById("questsTab"))return;ensureQuestCycles();drawQuestList("daily");drawQuestList("weekly");const k=document.getElementById("questKeepsakes");if(k)k.textContent=questState.keepsakes.length?questState.keepsakes.join(" · "):"No keepsakes yet — complete a weekly challenge to earn one.";const n=new Date(),next=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1),left=next-n;const dc=document.getElementById("dailyQuestClock");if(dc)dc.textContent="Refreshes at local midnight · "+Math.floor(left/3600000)+"h "+Math.floor(left%3600000/60000)+"m remaining";const monday=new Date(n.getFullYear(),n.getMonth(),n.getDate()+((8-n.getDay())%7||7));const wc=document.getElementById("weeklyQuestClock");if(wc)wc.textContent="Refreshes every Monday · "+Math.ceil((monday-n)/86400000)+" day(s) remaining";}
 
@@ -312,6 +361,7 @@ function loadGame() {
     if(saved.seeds && typeof saved.seeds === "object") for(const key of Object.keys(seeds)) seeds[key] = Number.isFinite(saved.seeds[key]) ? Math.max(0,saved.seeds[key]) : 0;
     if(Number.isFinite(saved.unlockedPlotCount)) unlockedPlotCount = Math.max(4,Math.min(12,Math.floor(saved.unlockedPlotCount)));
     if(Array.isArray(saved.farmPlots)) farmPlots = Array.from({length:12},(_,i) => {const plot=saved.farmPlots[i];return plot && cropTypes[plot.crop] && Number.isFinite(plot.plantedAt)?{crop:plot.crop,plantedAt:plot.plantedAt}:null;});
+    if(saved.questState&&typeof saved.questState==="object"){questState={...questState,...saved.questState};questState.keepsakes=Array.isArray(saved.questState.keepsakes)?saved.questState.keepsakes.filter(id=>keepsakeCatalog.some(k=>k.id===id)||id==="Tropical Garden Statue"):[];questState.keepsakeProgress={dailyClaims:0,weeklyClaims:0,pineappleHarvests:0,...(saved.questState.keepsakeProgress||{})};}
     cropsPlanted = Number.isFinite(saved.cropsPlanted) ? saved.cropsPlanted : 0;
     cropHarvestCount = Number.isFinite(saved.cropHarvestCount) ? saved.cropHarvestCount : 0;
     totalHarvestedFood = Number.isFinite(saved.totalHarvestedFood) ? saved.totalHarvestedFood : 0;
@@ -600,6 +650,7 @@ function update() {
   const legend = achievementData.find(a=>a.id==="tropical-legend");
   legend.unlocked = tropicalLegend;
   legend.progress = otherAchievements.filter(a=>a.unlocked).length;
+  checkKeepsakeUnlocks(achievementData);
 
   achievementData.forEach(a => {
     if(a.unlocked && !unlockedAchievementIds.includes(a.id)) {
@@ -690,6 +741,7 @@ function update() {
   });
   renderDodoTracker();
   renderQuests();
+  renderKeepsakes();
   if(testerMode && !document.getElementById("testerPanel").hidden) renderTesterControls();
 }
 
@@ -873,7 +925,7 @@ function formatDuration(ms){const t=Math.ceil(ms/1000),h=Math.floor(t/3600),m=Ma
 function plantCrop(i){if(!Number.isInteger(i)||i<0||i>=farmPlots.length||farmPlots[i])return;const sel=document.getElementById("cropChoice"+i),key=sel&&sel.value;if(!cropTypes[key])return;if(seeds[key]<1)return alert("You need "+cropTypes[key].name+" seeds. Buy some or harvest crops to recover seeds.");seeds[key]--;farmPlots[i]={crop:key,plantedAt:Date.now()};cropsPlanted++;trackQuest("plant");update();}
 function buySeeds(key){const crop=cropTypes[key];if(!crop)return;if(coins<crop.seedCost)return alert("Not enough coins to buy these seeds!");coins-=crop.seedCost;seeds[key]++;update();}
 function buyFarmPlot(){if(unlockedPlotCount>=12)return alert("You have already unlocked every farming plot!");const cost=plotExpansionCosts[unlockedPlotCount-4];if(coins<cost)return alert("You need "+cost+" coins to unlock the next plot.");coins-=cost;unlockedPlotCount++;showAchievementToast("🌱 Farming plot "+unlockedPlotCount+" unlocked!");update();}
-function harvestCrop(i){const plot=farmPlots[i];if(!plot||!cropTypes[plot.crop])return;const crop=cropTypes[plot.crop];if(Date.now()-plot.plantedAt<crop.growMs)return alert("This crop is still growing!");food+=crop.food;totalHarvestedFood+=crop.food;cropHarvestCount++;trackQuest("harvest");trackQuest("variety",new Set(harvestedCropTypes.concat(plot.crop)).size>new Set(harvestedCropTypes).size?1:0);if(!harvestedCropTypes.includes(plot.crop))harvestedCropTypes.push(plot.crop);if(Math.random()<crop.seedChance){seeds[plot.crop]++;seedsRecovered++;trackQuest("seed");showAchievementToast("🌱 You recovered a "+crop.name+" seed!");}farmPlots[i]=null;update();}
+function harvestCrop(i){const plot=farmPlots[i];if(!plot||!cropTypes[plot.crop])return;const crop=cropTypes[plot.crop];if(Date.now()-plot.plantedAt<crop.growMs)return alert("This crop is still growing!");food+=crop.food;totalHarvestedFood+=crop.food;cropHarvestCount++;if(plot.crop==="pineapple"){const kp=questState.keepsakeProgress||(questState.keepsakeProgress={dailyClaims:0,weeklyClaims:0,pineappleHarvests:0});kp.pineappleHarvests++;}trackQuest("harvest");trackQuest("variety",new Set(harvestedCropTypes.concat(plot.crop)).size>new Set(harvestedCropTypes).size?1:0);if(!harvestedCropTypes.includes(plot.crop))harvestedCropTypes.push(plot.crop);if(Math.random()<crop.seedChance){seeds[plot.crop]++;seedsRecovered++;trackQuest("seed");showAchievementToast("🌱 You recovered a "+crop.name+" seed!");}farmPlots[i]=null;update();}
 
 function play() {
   if(selected < 0) return;
