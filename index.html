@@ -56,6 +56,21 @@ progress{width:min(88%,440px);height:17px;display:block;margin:7px auto 3px;acce
 .dodo.growth-burst{animation:growthBurst .9s ease}
 @media(max-width:480px){header:before,header:after{font-size:40px;top:4px}.tab-bar{gap:6px;padding:9px 5px}.tab-bar button{font-size:13px;padding:9px 11px}.stats{gap:7px}.stats span{padding:8px 12px}.panel{border-radius:20px}}
 
+
+.dodo-tracker{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:13px;text-align:left}
+.dodo-status-card{background:linear-gradient(160deg,#f4fbeb,#e9f6e6);border:1px solid #cfe6c7;border-radius:18px;padding:14px;min-width:0;cursor:pointer;transition:transform .15s,box-shadow .15s}
+.dodo-status-card:hover,.dodo-status-card:focus-visible{transform:translateY(-2px);box-shadow:0 7px 16px #245a4222;outline:2px solid #16836c;outline-offset:2px}
+.dodo-status-heading{display:flex;align-items:center;gap:11px;margin-bottom:12px}
+.dodo-tracker-portrait{width:66px;height:66px;flex:0 0 66px;border-radius:50%;background-size:1218.75% 100%;background-repeat:no-repeat;border:3px solid white;box-shadow:0 3px 9px #1b5a3922}
+.dodo-status-title{font-weight:900;color:var(--deep)}
+.dodo-status-subtitle{font-size:12px;color:var(--muted)}
+.dodo-status-row{margin:9px 0}
+.dodo-status-label{display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:800;margin-bottom:4px}
+.dodo-status-track{height:10px;background:#dce9dc;border-radius:99px;overflow:hidden}
+.dodo-status-fill{height:100%;border-radius:99px;transition:width .25s ease}
+.dodo-status-note{font-size:12px;font-weight:800;margin-top:10px;color:#3b6b5a}
+.dodo-status-note.needs-care{color:#a45b25}
+.dodo-tracker-empty{grid-column:1/-1;background:#f1f9e9;border-radius:16px;padding:22px;text-align:center;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -64,7 +79,7 @@ progress{width:min(88%,440px);height:17px;display:block;margin:7px auto 3px;acce
 <h1>🦤 GROW DODOS 2 🥥</h1>
 <p>Your tropical island adventure — hatch, raise & collect!</p>
 </header>
-<nav class="tab-bar" role="tablist" aria-label="Game sections"><button onclick="showTab('homeTab',this)" role="tab" aria-selected="true">🏝️ Home</button><button onclick="showTab('hatchTab',this)" role="tab" aria-selected="false">🥚 Hatch</button><button onclick="showTab('collectionTab',this)" role="tab" aria-selected="false">🎨 Collection</button><button onclick="showTab('indexTab',this)" role="tab" aria-selected="false">📖 Variant Index</button><button onclick="showTab('farmTab',this)" role="tab" aria-selected="false">🌾 Farm</button><button onclick="showTab('achievementsTab',this)" role="tab" aria-selected="false">🏆 Achievements</button></nav>
+<nav class="tab-bar" role="tablist" aria-label="Game sections"><button onclick="showTab('homeTab',this)" role="tab" aria-selected="true">🏝️ Home</button><button onclick="showTab('trackerTab',this)" role="tab" aria-selected="false">📊 Dodo Tracker</button><button onclick="showTab('hatchTab',this)" role="tab" aria-selected="false">🥚 Hatch</button><button onclick="showTab('collectionTab',this)" role="tab" aria-selected="false">🎨 Collection</button><button onclick="showTab('indexTab',this)" role="tab" aria-selected="false">📖 Variant Index</button><button onclick="showTab('farmTab',this)" role="tab" aria-selected="false">🌾 Farm</button><button onclick="showTab('achievementsTab',this)" role="tab" aria-selected="false">🏆 Achievements</button></nav>
 <div class="stats">
   <span>🪙 Coins: <span id="coins">100</span></span>
   <span>🥚 Eggs: <span id="eggs">1</span></span>
@@ -110,6 +125,12 @@ progress{width:min(88%,440px);height:17px;display:block;margin:7px auto 3px;acce
   <button onclick="bathe()">🛁 Bath</button>
   <br>
   <button onclick="renameDodo()">✏️ Rename</button>
+</div>
+
+<div class="panel tab-panel" id="trackerTab" hidden>
+  <h2>📊 Dodo Care Tracker</h2>
+  <p class="small">Check every Dodo's needs at a glance. Select a card to open that Dodo's care screen.</p>
+  <div id="dodoTracker" class="dodo-tracker"></div>
 </div>
 
 <div class="panel tab-panel" id="collectionTab" hidden>
@@ -543,6 +564,92 @@ function update() {
       update();
     };
     c.appendChild(div);
+  });
+  renderDodoTracker();
+}
+
+function renderDodoTracker() {
+  const tracker = document.getElementById("dodoTracker");
+  if(!tracker) return;
+  if(!pets.length) {
+    tracker.innerHTML = '<div class="dodo-tracker-empty">🥚 No Dodos yet. Hatch an egg to start your collection!</div>';
+    return;
+  }
+  const metrics = [
+    {key:"hunger",label:"🍎 Fullness",max:100},
+    {key:"happy",label:"❤️ Happiness",max:p=>stageStats(p.stage).happy},
+    {key:"energy",label:"⚡ Energy",max:p=>stageStats(p.stage).energy},
+    {key:"clean",label:"🛁 Cleanliness",max:100}
+  ];
+  tracker.innerHTML = "";
+  pets.forEach((p,index) => {
+    const card = document.createElement("article");
+    card.className = "dodo-status-card";
+    card.tabIndex = 0;
+    card.setAttribute("role","button");
+    card.setAttribute("aria-label","View care screen for "+p.name);
+    const heading = document.createElement("div");
+    heading.className = "dodo-status-heading";
+    const portrait = document.createElement("div");
+    portrait.className = "dodo-tracker-portrait";
+    applyApprovedSprite(portrait,p.skin,p.stage);
+    applyStageStyle(portrait,p.stage);
+    portrait.setAttribute("role","img");
+    portrait.setAttribute("aria-label",p.skin.name+" Dodo");
+    const identity = document.createElement("div");
+    const name = document.createElement("div");
+    name.className = "dodo-status-title";
+    name.textContent = p.name;
+    const details = document.createElement("div");
+    details.className = "dodo-status-subtitle";
+    details.textContent = p.skin.name+" · "+p.skin.rarity+" · "+p.stage;
+    identity.append(name,details);
+    heading.append(portrait,identity);
+    card.appendChild(heading);
+    let needsCare = false;
+    metrics.forEach(metric => {
+      const max = typeof metric.max === "function" ? metric.max(p) : metric.max;
+      const value = Math.max(0,Math.min(max,Number(p[metric.key])||0));
+      const percent = max ? Math.round(value/max*100) : 0;
+      if(percent<30) needsCare = true;
+      const row = document.createElement("div");
+      row.className = "dodo-status-row";
+      const label = document.createElement("div");
+      label.className = "dodo-status-label";
+      const labelName = document.createElement("span");
+      labelName.textContent = metric.label;
+      const number = document.createElement("span");
+      number.textContent = Math.round(value)+"/"+max;
+      const track = document.createElement("div");
+      track.className = "dodo-status-track";
+      track.setAttribute("role","progressbar");
+      track.setAttribute("aria-label",metric.label+" for "+p.name);
+      track.setAttribute("aria-valuemin","0");
+      track.setAttribute("aria-valuemax",String(max));
+      track.setAttribute("aria-valuenow",String(Math.round(value)));
+      const fill = document.createElement("div");
+      fill.className = "dodo-status-fill";
+      fill.style.width = percent+"%";
+      fill.style.background = percent<30 ? "#e5a044" : percent<65 ? "#78b7d5" : "#35a878";
+      track.appendChild(fill);
+      label.append(labelName,number);
+      row.append(label,track);
+      card.appendChild(row);
+    });
+    const note = document.createElement("div");
+    note.className = "dodo-status-note"+(needsCare?" needs-care":"");
+    note.textContent = needsCare ? "⚠️ Needs some care" : "✨ Doing well";
+    card.appendChild(note);
+    const openCare = () => {
+      selected = index;
+      update();
+      const homeButton = document.querySelector('.tab-bar button[onclick*="homeTab"]');
+      showTab("homeTab",homeButton);
+      document.querySelectorAll(".tab-bar button").forEach(button=>button.setAttribute("aria-selected",button===homeButton?"true":"false"));
+    };
+    card.addEventListener("click",openCare);
+    card.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();openCare();}});
+    tracker.appendChild(card);
   });
 }
 
