@@ -600,7 +600,7 @@ function renderFarm() {
   plotsEl.innerHTML=farmPlots.map((plot,index)=>{
     if(!plot){const options=Object.entries(cropTypes).map(([key,crop])=>'<option value="'+key+'">'+crop.icon+' '+crop.name+' ('+seeds[key]+' seeds)</option>').join("");return '<article class="farm-plot"><h3>🪴 Plot '+(index+1)+'</h3><p class="small">This plot is ready for planting.</p><select id="cropChoice'+index+'" aria-label="Choose crop for plot '+(index+1)+'">'+options+'</select><button onclick="plantCrop('+index+')">🌱 Plant crop</button></article>';}
     const crop=cropTypes[plot.crop],elapsed=Math.max(0,now-plot.plantedAt),remaining=Math.max(0,crop.growMs-elapsed),percent=Math.min(100,elapsed/crop.growMs*100),ready=remaining===0;
-    return '<article class="farm-plot"><h3>'+crop.icon+' '+crop.name+'</h3><p class="small">Plot '+(index+1)+' · Harvest reward: '+crop.food+' food</p><progress max="100" value="'+percent+'"></progress><p class="small">'+(ready?'Ready to harvest!':'Time remaining: '+formatDuration(remaining))+'</p><button '+(ready?'':'disabled')+' onclick="harvestCrop('+index+')">🧺 Harvest crop</button></article>';
+    return '<article class="farm-plot"><h3>'+crop.icon+' '+crop.name+'</h3><p class="small">Plot '+(index+1)+' · Harvest reward: '+crop.food+' food</p><progress id="cropProgress'+index+'" max="100" value="'+percent+'"></progress><p class="small" id="cropTimer'+index+'">'+(ready?'Ready to harvest!':'Time remaining: '+formatDuration(remaining))+'</p><button id="cropHarvest'+index+'" '+(ready?'':'disabled')+' onclick="harvestCrop('+index+')">🧺 Harvest crop</button></article>';
   }).join("");
   seedsEl.innerHTML=Object.entries(cropTypes).map(([key,crop])=>'<article class="seed-card"><b>'+crop.icon+' '+crop.name+' seeds</b><p>In storage: <strong>'+seeds[key]+'</strong></p><p class="small">Buy for '+crop.seedCost+' coins</p><button onclick="buySeeds(\''+key+'\')">Buy 1 seed</button></article>').join("");
   document.getElementById("farmFoodCount").textContent=food;document.getElementById("foodCount").textContent=food;
@@ -654,7 +654,8 @@ function renameDodo() {
   }
 }
 
-window.setInterval(()=>{const farm=document.getElementById("farmTab");if(farm&&!farm.hidden)renderFarm();},1000);
+function refreshFarmTimers(){farmPlots.forEach((plot,index)=>{if(!plot)return;const crop=cropTypes[plot.crop];if(!crop)return;const elapsed=Math.max(0,Date.now()-plot.plantedAt),remaining=Math.max(0,crop.growMs-elapsed),percent=Math.min(100,elapsed/crop.growMs*100),progress=document.getElementById("cropProgress"+index),timer=document.getElementById("cropTimer"+index),harvest=document.getElementById("cropHarvest"+index);if(progress)progress.value=percent;if(timer)timer.textContent=remaining===0?"Ready to harvest!":"Time remaining: "+formatDuration(remaining);if(harvest)harvest.disabled=remaining>0;});}
+window.setInterval(()=>{const farm=document.getElementById("farmTab");if(farm&&!farm.hidden)refreshFarmTimers();},1000);
 
 loadApprovedDodoSprites().then(count => {
   console.info("Loaded " + count + " approved individual Dodo sprites.");
