@@ -129,19 +129,19 @@ let selected = -1;
 function showTab(id,button){document.querySelectorAll(".tab-panel").forEach(p=>p.hidden=p.id!==id);document.querySelectorAll(".tab-bar button").forEach(b=>b.setAttribute("aria-selected",b===button?"true":"false"));}
 
 const skins = [
-  {name:"Ocean", emoji:"🌊", rarity:"Common", chance:30},
-  {name:"Brownie", emoji:"🤎", rarity:"Common", chance:15},
-  {name:"Blush", emoji:"🌸", rarity:"Common", chance:10},
-  {name:"Frost", emoji:"❄️", rarity:"Uncommon", chance:13},
-  {name:"Solara", emoji:"☀️", rarity:"Uncommon", chance:12},
-  {name:"Shade", emoji:"🌑", rarity:"Rare", chance:6},
-  {name:"Prism", emoji:"🌈", rarity:"Rare", chance:6},
-  {name:"Galaxy", emoji:"🌌", rarity:"Epic", chance:2.5},
-  {name:"Nebula", emoji:"🪐", rarity:"Epic", chance:2.5},
-  {name:"Diamond", emoji:"💎", rarity:"Legendary", chance:0.84},
-  {name:"Emerald", emoji:"🍃", rarity:"Legendary", chance:0.83},
-  {name:"Flame", emoji:"🔥", rarity:"Legendary", chance:0.83},
-  {name:"Royal", emoji:"👑", rarity:"Mythic", chance:0.5}
+  {name:"Coastal", emoji:"⚓", rarity:"Common", chance:30},
+  {name:"Woodland", emoji:"🌿", rarity:"Common", chance:15},
+  {name:"Candyfloss", emoji:"🌸", rarity:"Common", chance:10},
+  {name:"Glacier", emoji:"❄️", rarity:"Uncommon", chance:13},
+  {name:"Sunshine", emoji:"☀️", rarity:"Uncommon", chance:12},
+  {name:"Nightfall", emoji:"🌙", rarity:"Rare", chance:6},
+  {name:"Rainbow", emoji:"🌈", rarity:"Rare", chance:6},
+  {name:"Stormborn", emoji:"⚡", rarity:"Epic", chance:2.5},
+  {name:"Voidstar", emoji:"🌌", rarity:"Epic", chance:2.5},
+  {name:"Crystalheart", emoji:"💎", rarity:"Legendary", chance:0.84},
+  {name:"Verdant", emoji:"🍃", rarity:"Legendary", chance:0.83},
+  {name:"Emberwing", emoji:"🔥", rarity:"Legendary", chance:0.83},
+  {name:"Regalis", emoji:"👑", rarity:"Mythic", chance:0.5}
 ];
 
 // Higher-rarity Dodos need more experience to reach each growth stage.
@@ -198,7 +198,7 @@ function update() {
     let p = pets[selected];
     const dodoPortrait = document.getElementById("dodo");
     dodoPortrait.textContent = "";
-    dodoPortrait.style.backgroundImage = "url('assets/dodo-" + p.stage.toLowerCase() + ".svg?v=16')";
+    dodoPortrait.style.backgroundImage = "url('assets/dodo-" + p.stage.toLowerCase() + ".svg?v=17')";
     dodoPortrait.style.backgroundSize = "1300% 100%";
     dodoPortrait.style.backgroundRepeat = "no-repeat";
     dodoPortrait.style.backgroundPosition = portraitPosition(skins.indexOf(p.skin));
@@ -267,7 +267,7 @@ function update() {
     let portrait = document.createElement("div");
     portrait.className = "variant-emoji";
     portrait.style.backgroundPosition = portraitPosition(i);
-    portrait.style.backgroundImage = "url('assets/dodo-adult.svg?v=16')";
+    portrait.style.backgroundImage = "url('assets/dodo-adult.svg?v=17')";
     portrait.style.backgroundSize = "1300% 100%";
     portrait.style.backgroundRepeat = "no-repeat";
     portrait.setAttribute("role", "img");
@@ -294,7 +294,7 @@ function update() {
     let portrait = document.createElement("div");
     portrait.className = "skin";
     portrait.style.backgroundPosition = portraitPosition(skins.indexOf(p.skin));
-    portrait.style.backgroundImage = "url('assets/dodo-" + p.stage.toLowerCase() + ".svg?v=16')";
+    portrait.style.backgroundImage = "url('assets/dodo-" + p.stage.toLowerCase() + ".svg?v=17')";
     portrait.style.backgroundSize = "1300% 100%";
     portrait.style.backgroundRepeat = "no-repeat";
     applyStageStyle(portrait, p.stage);
