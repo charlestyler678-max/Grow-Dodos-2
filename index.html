@@ -171,6 +171,9 @@ let farmPlots = Array.from({length:4},()=>null);
 let cropsPlanted = 0;
 let cropHarvestCount = 0;
 let totalHarvestedFood = 0;
+let seedsRecovered = 0;
+let harvestedCropTypes = [];
+let rewardedAchievementIds = [];
 let toastQueue = [];
 let toastShowing = false;
 
@@ -179,7 +182,8 @@ function saveGame() {
     localStorage.setItem(GAME_SAVE_KEY, JSON.stringify({
       coins, eggs, pets, selected, hatchCount, lastCareDate, careStreak,
       unlockedAchievementIds, food, seeds, farmPlots, cropsPlanted,
-      cropHarvestCount, totalHarvestedFood
+      cropHarvestCount, totalHarvestedFood, seedsRecovered,
+      harvestedCropTypes, rewardedAchievementIds
     }));
   } catch(error) {
     console.warn("Game progress could not be saved in this browser:", error);
@@ -217,6 +221,9 @@ function loadGame() {
     cropsPlanted = Number.isFinite(saved.cropsPlanted) ? saved.cropsPlanted : 0;
     cropHarvestCount = Number.isFinite(saved.cropHarvestCount) ? saved.cropHarvestCount : 0;
     totalHarvestedFood = Number.isFinite(saved.totalHarvestedFood) ? saved.totalHarvestedFood : 0;
+    seedsRecovered = Number.isFinite(saved.seedsRecovered) ? Math.max(0,saved.seedsRecovered) : 0;
+    harvestedCropTypes = Array.isArray(saved.harvestedCropTypes) ? saved.harvestedCropTypes.filter(key=>cropTypes[key]) : [];
+    rewardedAchievementIds = Array.isArray(saved.rewardedAchievementIds) ? saved.rewardedAchievementIds : [];
   } catch(error) {
     console.warn("Saved game data could not be loaded; starting a fresh island.", error);
   }
@@ -431,7 +438,13 @@ function update() {
     {id:"first-harvest",group:"🌾 Farm",title:"🌱 First Harvest",detail:"Harvest your first crop.",progress:cropHarvestCount,goal:1,unlocked:cropHarvestCount>=1},
     {id:"green-thumb",group:"🌾 Farm",title:"🌿 Green Thumb",detail:"Plant 10 crops.",progress:cropsPlanted,goal:10,unlocked:cropsPlanted>=10},
     {id:"bountiful-harvest",group:"🌾 Farm",title:"🧺 Bountiful Harvest",detail:"Collect 100 food from your crops.",progress:totalHarvestedFood,goal:100,unlocked:totalHarvestedFood>=100},
-    {id:"tropical-legend",group:"🏆 Special",title:"🏆 Tropical Legend",detail:"Unlock every other achievement.",progress:0,goal:16,unlocked:false}
+    {id:"seed-starter",group:"🌾 Farm",title:"🌰 Seed Starter",detail:"Plant 5 crops.",progress:cropsPlanted,goal:5,unlocked:cropsPlanted>=5,reward:15},
+    {id:"harvest-expert",group:"🌾 Farm",title:"🧺 Harvest Expert",detail:"Harvest 25 crops.",progress:cropHarvestCount,goal:25,unlocked:cropHarvestCount>=25,reward:30},
+    {id:"seed-saver",group:"🌾 Farm",title:"🌱 Seed Saver",detail:"Recover 10 seeds from harvested crops.",progress:seedsRecovered,goal:10,unlocked:seedsRecovered>=10,reward:25},
+    {id:"tropical-variety",group:"🌾 Farm",title:"🍍 Tropical Variety",detail:"Harvest all four crop varieties.",progress:new Set(harvestedCropTypes).size,goal:4,unlocked:Object.keys(cropTypes).every(key=>harvestedCropTypes.includes(key)),reward:40},
+    {id:"food-provider",group:"🌾 Farm",title:"🍎 Food Provider",detail:"Harvest 500 food in total.",progress:totalHarvestedFood,goal:500,unlocked:totalHarvestedFood>=500,reward:75},
+    {id:"island-farming-legend",group:"🌾 Farm",title:"🏝️ Island Farming Legend",detail:"Plant 100 crops and harvest 100 crops.",progress:Math.min(cropsPlanted,cropHarvestCount),goal:100,unlocked:cropsPlanted>=100&&cropHarvestCount>=100,reward:150},
+    {id:"tropical-legend",group:"🏆 Special",title:"🏆 Tropical Legend",detail:"Unlock every other achievement.",progress:0,goal:22,unlocked:false}
   ];
   const otherAchievements = achievementData.filter(a=>a.id!=="tropical-legend");
   const tropicalLegend = otherAchievements.every(a=>a.unlocked);
@@ -443,6 +456,11 @@ function update() {
     if(a.unlocked && !unlockedAchievementIds.includes(a.id)) {
       unlockedAchievementIds.push(a.id);
       showAchievementToast("🏆 Achievement unlocked: " + a.title);
+    }
+    if(a.unlocked && a.reward && !rewardedAchievementIds.includes(a.id)) {
+      coins += a.reward;
+      rewardedAchievementIds.push(a.id);
+      showAchievementToast("🪙 " + a.title + " reward: +" + a.reward + " coins!");
     }
   });
   const unlockedCount = achievementData.filter(a=>a.unlocked).length;
@@ -456,7 +474,7 @@ function update() {
       const progressText = a.goal===1 ? (a.unlocked ? "Completed" : "Not yet unlocked") : a.progress + " / " + a.goal;
       return '<div class="achievement-card ' + (a.unlocked ? "unlocked" : "locked") + '">' +
         (a.unlocked ? "✅ " : "🔒 ") + '<b>' + a.title + '</b> — ' + a.detail +
-        '<div class="small">' + (a.unlocked ? "UNLOCKED" : progressText) + '</div>' +
+        '<div class="small">' + (a.unlocked ? "UNLOCKED" : progressText) + (a.reward ? ' · 🪙 Reward: ' + a.reward + ' coins' : '') + '</div>' +
         '<div class="achievement-progress" aria-label="' + progressText + '"><span style="width:' + percent + '%"></span></div>' +
       '</div>';
     }).join("") + '</section>';
@@ -608,7 +626,7 @@ function renderFarm() {
 function formatDuration(ms){const t=Math.ceil(ms/1000),h=Math.floor(t/3600),m=Math.floor(t%3600/60),sec=t%60;return h?h+'h '+m+'m':m?m+'m '+sec+'s':sec+'s';}
 function plantCrop(i){if(!Number.isInteger(i)||i<0||i>=farmPlots.length||farmPlots[i])return;const sel=document.getElementById("cropChoice"+i),key=sel&&sel.value;if(!cropTypes[key])return;if(seeds[key]<1)return alert("You need "+cropTypes[key].name+" seeds. Buy some or harvest crops to recover seeds.");seeds[key]--;farmPlots[i]={crop:key,plantedAt:Date.now()};cropsPlanted++;update();}
 function buySeeds(key){const crop=cropTypes[key];if(!crop)return;if(coins<crop.seedCost)return alert("Not enough coins to buy these seeds!");coins-=crop.seedCost;seeds[key]++;update();}
-function harvestCrop(i){const plot=farmPlots[i];if(!plot||!cropTypes[plot.crop])return;const crop=cropTypes[plot.crop];if(Date.now()-plot.plantedAt<crop.growMs)return alert("This crop is still growing!");food+=crop.food;totalHarvestedFood+=crop.food;cropHarvestCount++;if(Math.random()<crop.seedChance){seeds[plot.crop]++;showAchievementToast("🌱 You recovered a "+crop.name+" seed!");}farmPlots[i]=null;update();}
+function harvestCrop(i){const plot=farmPlots[i];if(!plot||!cropTypes[plot.crop])return;const crop=cropTypes[plot.crop];if(Date.now()-plot.plantedAt<crop.growMs)return alert("This crop is still growing!");food+=crop.food;totalHarvestedFood+=crop.food;cropHarvestCount++;if(!harvestedCropTypes.includes(plot.crop))harvestedCropTypes.push(plot.crop);if(Math.random()<crop.seedChance){seeds[plot.crop]++;seedsRecovered++;showAchievementToast("🌱 You recovered a "+crop.name+" seed!");}farmPlots[i]=null;update();}
 
 function play() {
   if(selected < 0) return;
