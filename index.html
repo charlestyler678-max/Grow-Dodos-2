@@ -155,7 +155,7 @@ progress{width:min(88%,440px);height:17px;display:block;margin:7px auto 3px;acce
   <div id="seedStorage" class="seed-grid"></div>
   <p class="food-note small">Every feeding uses 1 food and restores 25 fullness. Keep planting and harvesting to replenish your food supply!</p>
 </div>
-<div class="panel tab-panel" id="achievementsTab" hidden><h2>🏆 Island Achievements</h2><p>Celebrate your island milestones!</p><p id="achievementSummary" class="small" aria-live="polite">0 of 14 achievements unlocked</p><div id="achievementList"></div></div>
+<div class="panel tab-panel" id="achievementsTab" hidden><h2>🏆 Island Achievements</h2><p>Celebrate your island milestones!</p><p id="achievementSummary" class="small" aria-live="polite">0 of 23 achievements unlocked</p><div id="achievementList"></div></div>
 <div id="achievementToast" role="status" aria-live="polite"></div>
 
 <script>
@@ -472,29 +472,29 @@ function update() {
   const adultCount = pets.filter(p => p.stage === "Adult").length;
   const perfectCare = pets.some(p => p.happy >= maxStatsFor(p).happy);
   const achievementData = [
-    {id:"first-feather",group:"🥚 Collection",title:"🦤 First Feather",detail:"Hatch your first Dodo.",progress:pets.length,goal:1,unlocked:pets.length>=1},
-    {id:"egg-collector",group:"🥚 Collection",title:"🥚 Egg Collector",detail:"Hatch 5 Dodos in total.",progress:hatchCount,goal:5,unlocked:hatchCount>=5},
-    {id:"dodo-family",group:"🥚 Collection",title:"🦤 Dodo Family",detail:"Build a collection of 5 Dodos.",progress:pets.length,goal:5,unlocked:pets.length>=5},
-    {id:"colourful-collection",group:"🥚 Collection",title:"🌈 Colourful Collection",detail:"Collect 5 different Dodo varieties.",progress:uniqueVarieties.size,goal:5,unlocked:uniqueVarieties.size>=5},
-    {id:"full-house",group:"🥚 Collection",title:"🏝️ Full House",detail:"Collect all 13 Dodo varieties.",progress:uniqueVarieties.size,goal:13,unlocked:uniqueVarieties.size===13},
-    {id:"rare-discovery",group:"✨ Rarity",title:"💎 Rare Discovery",detail:"Find a Rare or higher Dodo.",progress:pets.some(p=>["Rare","Epic","Legendary","Mythic"].includes(p.skin.rarity))?1:0,goal:1,unlocked:pets.some(p=>["Rare","Epic","Legendary","Mythic"].includes(p.skin.rarity))},
-    {id:"rarity-hunter",group:"✨ Rarity",title:"💎 Rarity Hunter",detail:"Collect a Dodo from every rarity category.",progress:collectedRarities.size,goal:rarityLevels.length,unlocked:rarityLevels.every(level=>collectedRarities.has(level))},
-    {id:"mythical-encounter",group:"✨ Rarity",title:"👑 Mythical Encounter",detail:"Hatch a Regalis Dodo.",progress:pets.some(p=>p.skin.name==="Regalis")?1:0,goal:1,unlocked:pets.some(p=>p.skin.name==="Regalis")},
-    {id:"growing-up",group:"🌱 Growth",title:"🌱 Growing Up",detail:"Raise a Dodo to Teen.",progress:pets.some(p=>p.stage==="Teen"||p.stage==="Adult")?1:0,goal:1,unlocked:pets.some(p=>p.stage==="Teen"||p.stage==="Adult")},
-    {id:"fully-grown",group:"🌱 Growth",title:"👑 Fully Grown",detail:"Raise a Dodo to Adult.",progress:pets.some(p=>p.stage==="Adult")?1:0,goal:1,unlocked:pets.some(p=>p.stage==="Adult")},
-    {id:"master-breeder",group:"🌱 Growth",title:"🌱 Master Breeder",detail:"Raise 10 Dodos to adulthood.",progress:adultCount,goal:10,unlocked:adultCount>=10},
-    {id:"perfect-care",group:"❤️ Care",title:"❤️ Perfect Care",detail:"Reach maximum happiness with a Dodo.",progress:perfectCare?1:0,goal:1,unlocked:perfectCare},
-    {id:"dedicated-keeper",group:"❤️ Care",title:"📅 Dedicated Keeper",detail:"Care for a Dodo on 7 consecutive days.",progress:Math.min(careStreak,7),goal:7,unlocked:careStreak>=7},
-    {id:"first-harvest",group:"🌾 Farm",title:"🌱 First Harvest",detail:"Harvest your first crop.",progress:cropHarvestCount,goal:1,unlocked:cropHarvestCount>=1},
-    {id:"green-thumb",group:"🌾 Farm",title:"🌿 Green Thumb",detail:"Plant 10 crops.",progress:cropsPlanted,goal:10,unlocked:cropsPlanted>=10},
-    {id:"bountiful-harvest",group:"🌾 Farm",title:"🧺 Bountiful Harvest",detail:"Collect 100 food from your crops.",progress:totalHarvestedFood,goal:100,unlocked:totalHarvestedFood>=100},
+    {id:"first-feather",group:"🥚 Collection",title:"🦤 First Feather",detail:"Hatch your first Dodo.",progress:pets.length,goal:1,unlocked:pets.length>=1,reward:10},
+    {id:"egg-collector",group:"🥚 Collection",title:"🥚 Egg Collector",detail:"Hatch 5 Dodos in total.",progress:hatchCount,goal:5,unlocked:hatchCount>=5,reward:25},
+    {id:"dodo-family",group:"🥚 Collection",title:"🦤 Dodo Family",detail:"Build a collection of 5 Dodos.",progress:pets.length,goal:5,unlocked:pets.length>=5,reward:30},
+    {id:"colourful-collection",group:"🥚 Collection",title:"🌈 Colourful Collection",detail:"Collect 5 different Dodo varieties.",progress:uniqueVarieties.size,goal:5,unlocked:uniqueVarieties.size>=5,reward:40},
+    {id:"full-house",group:"🥚 Collection",title:"🏝️ Full House",detail:"Collect all 13 Dodo varieties.",progress:uniqueVarieties.size,goal:13,unlocked:uniqueVarieties.size===13,reward:150},
+    {id:"rare-discovery",group:"✨ Rarity",title:"💎 Rare Discovery",detail:"Find a Rare or higher Dodo.",progress:pets.some(p=>["Rare","Epic","Legendary","Mythic"].includes(p.skin.rarity))?1:0,goal:1,unlocked:pets.some(p=>["Rare","Epic","Legendary","Mythic"].includes(p.skin.rarity)),reward:20},
+    {id:"rarity-hunter",group:"✨ Rarity",title:"💎 Rarity Hunter",detail:"Collect a Dodo from every rarity category.",progress:collectedRarities.size,goal:rarityLevels.length,unlocked:rarityLevels.every(level=>collectedRarities.has(level)),reward:100},
+    {id:"mythical-encounter",group:"✨ Rarity",title:"👑 Mythical Encounter",detail:"Hatch a Regalis Dodo.",progress:pets.some(p=>p.skin.name==="Regalis")?1:0,goal:1,unlocked:pets.some(p=>p.skin.name==="Regalis"),reward:250},
+    {id:"growing-up",group:"🌱 Growth",title:"🌱 Growing Up",detail:"Raise a Dodo to Teen.",progress:pets.some(p=>p.stage==="Teen"||p.stage==="Adult")?1:0,goal:1,unlocked:pets.some(p=>p.stage==="Teen"||p.stage==="Adult"),reward:15},
+    {id:"fully-grown",group:"🌱 Growth",title:"👑 Fully Grown",detail:"Raise a Dodo to Adult.",progress:pets.some(p=>p.stage==="Adult")?1:0,goal:1,unlocked:pets.some(p=>p.stage==="Adult"),reward:35},
+    {id:"master-breeder",group:"🌱 Growth",title:"🌱 Master Breeder",detail:"Raise 10 Dodos to adulthood.",progress:adultCount,goal:10,unlocked:adultCount>=10,reward:125},
+    {id:"perfect-care",group:"❤️ Care",title:"❤️ Perfect Care",detail:"Reach maximum happiness with a Dodo.",progress:perfectCare?1:0,goal:1,unlocked:perfectCare,reward:25},
+    {id:"dedicated-keeper",group:"❤️ Care",title:"📅 Dedicated Keeper",detail:"Care for a Dodo on 7 consecutive days.",progress:Math.min(careStreak,7),goal:7,unlocked:careStreak>=7,reward:75},
+    {id:"first-harvest",group:"🌾 Farm",title:"🌱 First Harvest",detail:"Harvest your first crop.",progress:cropHarvestCount,goal:1,unlocked:cropHarvestCount>=1,reward:10},
+    {id:"green-thumb",group:"🌾 Farm",title:"🌿 Green Thumb",detail:"Plant 10 crops.",progress:cropsPlanted,goal:10,unlocked:cropsPlanted>=10,reward:20},
+    {id:"bountiful-harvest",group:"🌾 Farm",title:"🧺 Bountiful Harvest",detail:"Collect 100 food from your crops.",progress:totalHarvestedFood,goal:100,unlocked:totalHarvestedFood>=100,reward:35},
     {id:"seed-starter",group:"🌾 Farm",title:"🌰 Seed Starter",detail:"Plant 5 crops.",progress:cropsPlanted,goal:5,unlocked:cropsPlanted>=5,reward:15},
     {id:"harvest-expert",group:"🌾 Farm",title:"🧺 Harvest Expert",detail:"Harvest 25 crops.",progress:cropHarvestCount,goal:25,unlocked:cropHarvestCount>=25,reward:30},
     {id:"seed-saver",group:"🌾 Farm",title:"🌱 Seed Saver",detail:"Recover 10 seeds from harvested crops.",progress:seedsRecovered,goal:10,unlocked:seedsRecovered>=10,reward:25},
     {id:"tropical-variety",group:"🌾 Farm",title:"🍍 Tropical Variety",detail:"Harvest all four crop varieties.",progress:new Set(harvestedCropTypes).size,goal:4,unlocked:Object.keys(cropTypes).every(key=>harvestedCropTypes.includes(key)),reward:40},
     {id:"food-provider",group:"🌾 Farm",title:"🍎 Food Provider",detail:"Harvest 500 food in total.",progress:totalHarvestedFood,goal:500,unlocked:totalHarvestedFood>=500,reward:75},
     {id:"island-farming-legend",group:"🌾 Farm",title:"🏝️ Island Farming Legend",detail:"Plant 100 crops and harvest 100 crops.",progress:Math.min(cropsPlanted,cropHarvestCount),goal:100,unlocked:cropsPlanted>=100&&cropHarvestCount>=100,reward:150},
-    {id:"tropical-legend",group:"🏆 Special",title:"🏆 Tropical Legend",detail:"Unlock every other achievement.",progress:0,goal:22,unlocked:false}
+    {id:"tropical-legend",group:"🏆 Special",title:"🏆 Tropical Legend",detail:"Unlock every other achievement.",progress:0,goal:22,unlocked:false,reward:500}
   ];
   const otherAchievements = achievementData.filter(a=>a.id!=="tropical-legend");
   const tropicalLegend = otherAchievements.every(a=>a.unlocked);
