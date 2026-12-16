@@ -436,7 +436,8 @@ function update() {
       (p.stage === "Adult" ? '<span class="stage-tag">👑 ADULT REWARD UNLOCKED</span>' : "");
     const stats = maxStatsFor(p);
     document.getElementById("happy").max = stats.happy;
-    document.getElementById("energy").max = stats.energy;\n    document.getElementById("hunger").max = stats.fullness;\n    document.getElementById("clean").max = stats.clean;
+    document.getElementById("energy").max = stats.energy;
+    document.getElementById("hunger").max = stats.fullness;\n    document.getElementById("clean").max = stats.clean;
     const xpBar = document.getElementById("xp");
     const xpText = document.getElementById("xpText");
     const xpNeeded = xpNeededFor(p);
@@ -799,7 +800,7 @@ function bathe() {
   let p = pets[selected];
   recordDailyCare();
   p.clean = Math.min(maxStatsFor(p).clean,p.clean + 40);
-  p.happy = Math.min(stageStats(p.stage).happy,p.happy + 5);
+  p.happy = Math.min(maxStatsFor(p).happy,p.happy + 5);
   p.energy = Math.max(0,p.energy - 5);
   addXP(p, 10);
   update();
