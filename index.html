@@ -22,6 +22,7 @@ header p{margin:7px 0 0;font-weight:600;color:#eaffdf}
 .tab-bar button[aria-selected="true"]{background:var(--deep);color:white;border-color:var(--sun);box-shadow:0 3px 0 #f1ca68}
 .farm-summary{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:12px 0 18px}.farm-pill{background:#eff9eb;border:1px solid #d4ebd0;border-radius:999px;padding:9px 14px;font-weight:850}.farm-plots{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;text-align:left}.farm-plot{background:linear-gradient(160deg,#f4fbeb,#e6f5df);border:2px solid #cfe6c7;border-radius:18px;padding:14px;min-width:0}.farm-plot h3{margin:0 0 8px;color:var(--deep)}.farm-plot select{width:100%;padding:10px;border:1px solid #b9d8bd;border-radius:10px;background:white;color:var(--ink);font:inherit;margin:6px 0}.farm-plot progress{width:100%;margin:10px 0 4px;height:13px}.farm-plot button{width:100%;margin:7px 0 0}.seed-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px;margin:12px 0}.seed-card{background:#fff8df;border:1px solid #f0dfa9;border-radius:14px;padding:11px;text-align:left}.seed-card button{width:100%;font-size:13px;padding:9px 6px}.food-note{background:#eaf8ec;border-radius:14px;padding:12px;margin:12px auto;max-width:440px}.fullness-label{font-weight:800;color:#3b6b5a;margin:0!important}
 @media(max-width:480px){.farm-plots{grid-template-columns:1fr}}
+.farm-expansion{margin:22px auto 10px;padding:15px;background:linear-gradient(140deg,#fff8df,#f0f8df);border:2px solid #ead99e;border-radius:18px;max-width:480px}
 .panel{background:var(--card);border:1px solid #fff;border-radius:24px;padding:clamp(18px,4vw,28px);margin:18px auto;max-width:620px;width:calc(100% - 28px);box-shadow:0 12px 30px #245a4219}
 .panel h2{color:var(--deep);margin:0 0 12px;font-size:25px}
 .tab-panel[hidden]{display:none}
@@ -128,6 +129,7 @@ progress{width:min(88%,440px);height:17px;display:block;margin:7px auto 3px;acce
   <h2>🌾 Tropical Farm</h2><p>Grow crops for renewable Dodo food. Crops keep growing while you are away!</p>
   <div class="farm-summary"><span class="farm-pill">🍎 Food storage: <b id="farmFoodCount">10</b></span><span class="farm-pill">🌱 Plant, grow and harvest</span></div>
   <h3>🌿 Your plots</h3><div id="farmPlots" class="farm-plots"></div>
+  <section class="farm-expansion"><h3>🏡 Plot Expansion Shop</h3><p class="small">Spend coins to unlock more land. Your new plots stay unlocked when you return!</p><p id="plotExpansionStatus" class="farm-pill" style="display:inline-block"></p><div id="plotExpansionShop"></div></section>
   <h3 style="margin-top:24px">🌰 Seed storage</h3><p class="small">Harvesting crops can return a seed. You can also buy seeds with coins.</p>
   <div id="seedStorage" class="seed-grid"></div>
   <p class="food-note small">Every feeding uses 1 food and restores 25 fullness. Keep planting and harvesting to replenish your food supply!</p>
@@ -167,7 +169,9 @@ let careStreak = 0;
 let unlockedAchievementIds = [];
 let food = 10;
 let seeds = {apple:1,carrot:1,banana:1,pineapple:1};
-let farmPlots = Array.from({length:4},()=>null);
+let farmPlots = Array.from({length:12},()=>null);
+let unlockedPlotCount = 4;
+const plotExpansionCosts = [50,75,100,150,200,250,300,350];
 let cropsPlanted = 0;
 let cropHarvestCount = 0;
 let totalHarvestedFood = 0;
@@ -183,7 +187,7 @@ function saveGame() {
       coins, eggs, pets, selected, hatchCount, lastCareDate, careStreak,
       unlockedAchievementIds, food, seeds, farmPlots, cropsPlanted,
       cropHarvestCount, totalHarvestedFood, seedsRecovered,
-      harvestedCropTypes, rewardedAchievementIds
+      harvestedCropTypes, rewardedAchievementIds, unlockedPlotCount
     }));
   } catch(error) {
     console.warn("Game progress could not be saved in this browser:", error);
@@ -217,7 +221,8 @@ function loadGame() {
     unlockedAchievementIds = Array.isArray(saved.unlockedAchievementIds) ? saved.unlockedAchievementIds : [];
     food = Number.isFinite(saved.food) ? Math.max(0,saved.food) : 10;
     if(saved.seeds && typeof saved.seeds === "object") for(const key of Object.keys(seeds)) seeds[key] = Number.isFinite(saved.seeds[key]) ? Math.max(0,saved.seeds[key]) : 0;
-    if(Array.isArray(saved.farmPlots)) farmPlots = Array.from({length:4},(_,i) => {const plot=saved.farmPlots[i];return plot && cropTypes[plot.crop] && Number.isFinite(plot.plantedAt)?{crop:plot.crop,plantedAt:plot.plantedAt}:null;});
+    if(Number.isFinite(saved.unlockedPlotCount)) unlockedPlotCount = Math.max(4,Math.min(12,Math.floor(saved.unlockedPlotCount)));
+    if(Array.isArray(saved.farmPlots)) farmPlots = Array.from({length:12},(_,i) => {const plot=saved.farmPlots[i];return plot && cropTypes[plot.crop] && Number.isFinite(plot.plantedAt)?{crop:plot.crop,plantedAt:plot.plantedAt}:null;});
     cropsPlanted = Number.isFinite(saved.cropsPlanted) ? saved.cropsPlanted : 0;
     cropHarvestCount = Number.isFinite(saved.cropHarvestCount) ? saved.cropHarvestCount : 0;
     totalHarvestedFood = Number.isFinite(saved.totalHarvestedFood) ? saved.totalHarvestedFood : 0;
@@ -615,17 +620,20 @@ function renderFarm() {
   const plotsEl=document.getElementById("farmPlots"), seedsEl=document.getElementById("seedStorage");
   if(!plotsEl||!seedsEl)return;
   const now=Date.now();
-  plotsEl.innerHTML=farmPlots.map((plot,index)=>{
+  plotsEl.innerHTML=farmPlots.slice(0,unlockedPlotCount).map((plot,index)=>{
     if(!plot){const options=Object.entries(cropTypes).map(([key,crop])=>'<option value="'+key+'">'+crop.icon+' '+crop.name+' ('+seeds[key]+' seeds)</option>').join("");return '<article class="farm-plot"><h3>🪴 Plot '+(index+1)+'</h3><p class="small">This plot is ready for planting.</p><select id="cropChoice'+index+'" aria-label="Choose crop for plot '+(index+1)+'">'+options+'</select><button onclick="plantCrop('+index+')">🌱 Plant crop</button></article>';}
     const crop=cropTypes[plot.crop],elapsed=Math.max(0,now-plot.plantedAt),remaining=Math.max(0,crop.growMs-elapsed),percent=Math.min(100,elapsed/crop.growMs*100),ready=remaining===0;
     return '<article class="farm-plot"><h3>'+crop.icon+' '+crop.name+'</h3><p class="small">Plot '+(index+1)+' · Harvest reward: '+crop.food+' food</p><progress id="cropProgress'+index+'" max="100" value="'+percent+'"></progress><p class="small" id="cropTimer'+index+'">'+(ready?'Ready to harvest!':'Time remaining: '+formatDuration(remaining))+'</p><button id="cropHarvest'+index+'" '+(ready?'':'disabled')+' onclick="harvestCrop('+index+')">🧺 Harvest crop</button></article>';
   }).join("");
   seedsEl.innerHTML=Object.entries(cropTypes).map(([key,crop])=>'<article class="seed-card"><b>'+crop.icon+' '+crop.name+' seeds</b><p>In storage: <strong>'+seeds[key]+'</strong></p><p class="small">Buy for '+crop.seedCost+' coins</p><button onclick="buySeeds(\''+key+'\')">Buy 1 seed</button></article>').join("");
   document.getElementById("farmFoodCount").textContent=food;document.getElementById("foodCount").textContent=food;
+  const shop=document.getElementById("plotExpansionShop"),status=document.getElementById("plotExpansionStatus");
+  if(shop&&status){const nextCost=plotExpansionCosts[unlockedPlotCount-4];status.textContent=unlockedPlotCount+" / 12 plots unlocked";shop.innerHTML=unlockedPlotCount>=12?'<p class="small">🎉 All farming plots unlocked!</p>':'<p>Next plot ('+(unlockedPlotCount+1)+'): 🪙 '+nextCost+' coins</p><button onclick="buyFarmPlot()" '+(coins<nextCost?'disabled':'')+'>🌱 Unlock next plot</button>' ;}
 }
 function formatDuration(ms){const t=Math.ceil(ms/1000),h=Math.floor(t/3600),m=Math.floor(t%3600/60),sec=t%60;return h?h+'h '+m+'m':m?m+'m '+sec+'s':sec+'s';}
 function plantCrop(i){if(!Number.isInteger(i)||i<0||i>=farmPlots.length||farmPlots[i])return;const sel=document.getElementById("cropChoice"+i),key=sel&&sel.value;if(!cropTypes[key])return;if(seeds[key]<1)return alert("You need "+cropTypes[key].name+" seeds. Buy some or harvest crops to recover seeds.");seeds[key]--;farmPlots[i]={crop:key,plantedAt:Date.now()};cropsPlanted++;update();}
 function buySeeds(key){const crop=cropTypes[key];if(!crop)return;if(coins<crop.seedCost)return alert("Not enough coins to buy these seeds!");coins-=crop.seedCost;seeds[key]++;update();}
+function buyFarmPlot(){if(unlockedPlotCount>=12)return alert("You have already unlocked every farming plot!");const cost=plotExpansionCosts[unlockedPlotCount-4];if(coins<cost)return alert("You need "+cost+" coins to unlock the next plot.");coins-=cost;unlockedPlotCount++;showAchievementToast("🌱 Farming plot "+unlockedPlotCount+" unlocked!");update();}
 function harvestCrop(i){const plot=farmPlots[i];if(!plot||!cropTypes[plot.crop])return;const crop=cropTypes[plot.crop];if(Date.now()-plot.plantedAt<crop.growMs)return alert("This crop is still growing!");food+=crop.food;totalHarvestedFood+=crop.food;cropHarvestCount++;if(!harvestedCropTypes.includes(plot.crop))harvestedCropTypes.push(plot.crop);if(Math.random()<crop.seedChance){seeds[plot.crop]++;seedsRecovered++;showAchievementToast("🌱 You recovered a "+crop.name+" seed!");}farmPlots[i]=null;update();}
 
 function play() {
