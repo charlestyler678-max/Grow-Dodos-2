@@ -968,8 +968,8 @@ function feed() {
 const marketPrices={apple:3,carrot:5,banana:8,pineapple:14};
 const loginRewards=[25,35,45,60,75,100,150];
 function ensureDeliveryOrders(){while(economyState.deliveryOrders.length<3){const keys=Object.keys(cropTypes),key=keys[Math.floor(Math.random()*keys.length)],quantity={apple:5,carrot:4,banana:3,pineapple:2}[key],reward={apple:25,carrot:30,banana:36,pineapple:40}[key];economyState.deliveryOrders.push({id:economyState.nextOrderId++,crop:key,quantity,reward});}}
-function creditCoins(amount,source){const n=Math.max(0,Math.floor(Number(amount)||0));if(!n)return;coins+=n;economyState.totalEarned=(economyState.totalEarned||0)+n;if(Object.prototype.hasOwnProperty.call(economyState.earnedBy,source))economyState.earnedBy[source]+=n;saveGame();}
-function debitCoins(amount,source){const n=Math.max(0,Math.floor(Number(amount)||0));if(!n||coins<n)return false;coins-=n;economyState.totalSpent=(economyState.totalSpent||0)+n;if(Object.prototype.hasOwnProperty.call(economyState.spentBy,source))economyState.spentBy[source]+=n;saveGame();return true;}
+function creditCoins(amount,source){const n=Math.max(0,Math.floor(Number(amount)||0));if(!n)return;coins+=n;economyState.totalEarned=(economyState.totalEarned||0)+n;if(Object.prototype.hasOwnProperty.call(economyState.earnedBy,source))economyState.earnedBy[source]+=n;}
+function debitCoins(amount,source){const n=Math.max(0,Math.floor(Number(amount)||0));if(!n||coins<n)return false;coins-=n;economyState.totalSpent=(economyState.totalSpent||0)+n;if(Object.prototype.hasOwnProperty.call(economyState.spentBy,source))economyState.spentBy[source]+=n;return true;}
 function awardCareCoins(action){const today=localDateKey();if(economyState.careDate!==today){economyState.careDate=today;economyState.careEarned=0;}const reward={feed:2,play:3,rest:2,bathe:2}[action]||0,paid=Math.min(reward,Math.max(0,20-economyState.careEarned));if(paid){economyState.careEarned+=paid;creditCoins(paid,"care");}}
 function sellMarketCrop(key){if(!cropTypes[key])return;const input=document.getElementById("marketQty-"+key),quantity=Math.floor(Number(input&&input.value)||0);if(quantity<1)return alert("Choose at least one crop to sell.");if((cropInventory[key]||0)<quantity)return alert("You do not have enough "+cropTypes[key].name.toLowerCase()+"s.");const total=quantity*marketPrices[key];cropInventory[key]-=quantity;creditCoins(total,"market");update();showAchievementToast("🍍 Market sale complete: +"+total+" coins!");}
 function discoverTreasure(){const today=localDateKey();if(economyState.treasureDate!==today){economyState.treasureDate=today;economyState.treasureClaims=0;}if(economyState.treasureClaims>=2)return alert("You have found both of today's treasures. Come back tomorrow!");economyState.treasureClaims++;const reward=10+Math.floor(Math.random()*31);creditCoins(reward,"treasure");update();showAchievementToast("💎 Treasure discovered! You found "+reward+" coins!");}
@@ -1019,7 +1019,7 @@ function play() {
   let p = pets[selected];
   recordDailyCare();
   if(p.energy < 10) return alert("Your Dodo is too tired to play. Let it rest first!");
-  trackQuest("play");trackQuest("care");trackQuest("earn",10);
+  trackQuest("play");trackQuest("care");trackQuest("earn",3);
   p.happy = Math.min(maxStatsFor(p).happy,p.happy + 25);
   p.hunger = Math.max(0,p.hunger - 10);
   p.energy = Math.max(0,p.energy - 15);
