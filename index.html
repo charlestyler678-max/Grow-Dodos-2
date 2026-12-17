@@ -1131,8 +1131,8 @@ function renameDodo() {
 }
 
 function refreshFarmTimers(){farmPlots.forEach((plot,index)=>{if(!plot)return;const crop=cropTypes[plot.crop];if(!crop)return;const elapsed=Math.max(0,Date.now()-plot.plantedAt),remaining=Math.max(0,crop.growMs-elapsed),percent=Math.min(100,elapsed/crop.growMs*100),progress=document.getElementById("cropProgress"+index),timer=document.getElementById("cropTimer"+index),harvest=document.getElementById("cropHarvest"+index);if(progress)progress.value=percent;if(timer)timer.textContent=remaining===0?"Ready to harvest!":"Time remaining: "+formatDuration(remaining);if(harvest)harvest.disabled=remaining>0;});}
-window.setInterval(()=>{ensureQuestCycles();renderQuests();const farm=document.getElementById("farmTab");if(farm&&!farm.hidden)refreshFarmTimers();const econ=document.getElementById("economyTab");if(econ&&!econ.hidden)renderEconomy();},60000);
-window.setInterval(()=>{refreshTreasureExpeditionTimers();},1000);
+window.setInterval(()=>{ensureQuestCycles();renderQuests();const econ=document.getElementById("economyTab");if(econ&&!econ.hidden)renderEconomy();},60000);
+window.setInterval(()=>{const farm=document.getElementById("farmTab");if(farm&&!farm.hidden)refreshFarmTimers();refreshTreasureExpeditionTimers();},1000);
 
 loadApprovedDodoSprites().then(count => {
   console.info("Loaded " + count + " approved individual Dodo sprites.");
