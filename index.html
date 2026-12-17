@@ -590,6 +590,8 @@ function approvedSpriteUrl(skin, stage) {
 function applyApprovedSprite(element, skin, stage) {
   const src = approvedSpriteUrl(skin, stage);
   if(src) {
+    // The sprite is the portrait; remove any fallback emoji/text underneath it.
+    element.textContent = "";
     element.style.backgroundImage = "url('" + src + "')";
     element.style.backgroundSize = "contain";
     element.style.backgroundPosition = "center";
