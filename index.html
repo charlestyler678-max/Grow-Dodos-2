@@ -91,7 +91,17 @@ progress{width:min(88%,440px);height:17px;display:block;margin:7px auto 3px;acce
 #testerPanel .tester-world-scene{display:none}
 #testerPanel .tester-header{background:linear-gradient(115deg,#08766b,#16a078 58%,#79c86c);border-bottom:4px solid #f6d477}
 .quest-section{margin:18px 0;text-align:left}.quest-section h3{color:var(--deep)}.quest-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.quest-card{background:linear-gradient(155deg,#f3fbeb,#fff8df);border:1px solid #d6e8cb;border-radius:15px;padding:13px;text-align:left}.quest-card.completed{border-color:#e6c66a}.quest-card h4{margin:0 0 6px;color:#176b58}.quest-card p{margin:5px 0;font-size:13px}.quest-progress{height:9px;background:#dce9dc;border-radius:99px;overflow:hidden;margin:9px 0}.quest-progress span{display:block;height:100%;background:linear-gradient(90deg,#159878,#ffd36b)}.quest-card button{width:100%;margin:8px 0 0}.quest-clock{font-size:12px;color:var(--muted);font-weight:800}.quest-keepsakes{background:#fff8df;border:1px solid #ead99e;border-radius:14px;padding:12px;margin-top:15px;text-align:left}.keepsake-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin-top:16px}.keepsake-card{background:#f1f9e9;border:1px solid #dcebd1;border-radius:15px;padding:14px;text-align:center;min-height:170px}.keepsake-card.locked{opacity:.68;filter:saturate(.55)}.keepsake-icon{font-size:42px;line-height:1.35}.keepsake-card h3{font-size:15px;color:var(--deep);margin:7px 0}.keepsake-card p{font-size:12px;margin:5px 0}.keepsake-status{font-weight:900;color:#176b58;font-size:12px}.keepsake-card.locked .keepsake-status{color:#777}
-.economy-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:11px;text-align:left}.economy-card{background:linear-gradient(155deg,#f3fbeb,#fff8df);border:1px solid #d6e8cb;border-radius:15px;padding:14px;text-align:left;min-width:0}.economy-card h4{margin:0 0 7px;color:var(--deep)}.economy-card p{font-size:13px;margin:6px 0}.economy-card select,.economy-card input{width:100%;padding:9px;border:1px solid #b9d8bd;border-radius:9px;background:white;color:var(--ink);font:inherit;margin:5px 0}.economy-card button{width:100%;margin:6px 0 0}.economy-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin:10px 0}.economy-stats strong{display:block;font-size:24px;color:var(--deep);margin-top:6px}.economy-breakdown-row{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid #e1ecd9;font-size:13px}.economy-breakdown-row:last-child{border-bottom:0}</style>
+.economy-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:11px;text-align:left}.economy-card{background:linear-gradient(155deg,#f3fbeb,#fff8df);border:1px solid #d6e8cb;border-radius:15px;padding:14px;text-align:left;min-width:0}.economy-card h4{margin:0 0 7px;color:var(--deep)}.economy-card p{font-size:13px;margin:6px 0}.economy-card select,.economy-card input{width:100%;padding:9px;border:1px solid #b9d8bd;border-radius:9px;background:white;color:var(--ink);font:inherit;margin:5px 0}.economy-card button{width:100%;margin:6px 0 0}.economy-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin:10px 0}.economy-stats strong{display:block;font-size:24px;color:var(--deep);margin-top:6px}.economy-breakdown-row{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid #e1ecd9;font-size:13px}.economy-breakdown-row:last-child{border-bottom:0}
+.treasure-expedition-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:12px;text-align:left}
+.treasure-expedition-card{background:linear-gradient(155deg,#f3fbeb,#fff8df);border:1px solid #d6e8cb;border-radius:15px;padding:14px;min-width:0}
+.treasure-expedition-card h4{margin:0 0 8px;color:var(--deep)}
+.treasure-expedition-card select{width:100%;padding:10px;border:1px solid #b9d8bd;border-radius:9px;background:white;color:var(--ink);font:inherit;margin:7px 0}
+.treasure-expedition-card button{width:100%;margin:7px 0 0}
+.treasure-dodo-row{display:flex;align-items:center;gap:11px;margin:10px 0}
+.treasure-dodo-portrait{width:68px;height:68px;flex:0 0 68px;border-radius:50%;background-position:center;background-repeat:no-repeat;background-size:contain;background-color:#fff;border:3px solid #fff;box-shadow:0 3px 9px #1b5a3922;display:grid;place-items:center;font-size:32px}
+.treasure-expedition-time{font-weight:900;color:#176b58;margin:8px 0}
+.treasure-expedition-note{font-size:12px;color:var(--muted);line-height:1.45}
+</style>
 </head>
 <body>
 
@@ -183,7 +193,7 @@ progress{width:min(88%,440px);height:17px;display:block;margin:7px auto 3px;acce
 <div class="farm-summary"><span class="farm-pill">🪙 Available coins: <b id="economyBalance">100</b></span><span class="farm-pill">🌱 Crops in inventory: <b id="economyCropCount">0</b></span></div>
 <section class="quest-section"><h3>🍍 Tropical Market</h3><p class="small">Sell harvested crops from your crop inventory. Food storage and seeds are separate.</p><div id="economyMarket" class="economy-grid"></div></section>
 <section class="quest-section"><h3>🦤 Dodo Care Rewards</h3><p class="small">Feed: 2 coins · Play: 3 coins · Bath: 2 coins · Rest: 2 coins. Daily limit: 20 coins.</p><p id="careRewardStatus" class="farm-pill"></p></section>
-<section class="quest-section"><h3>💎 Island Treasure</h3><p>Discover up to two treasures each day, worth 10–40 coins each.</p><p id="treasureStatus" class="small"></p><button id="treasureButton" onclick="discoverTreasure()">🔎 Search for treasure</button></section>
+<section class="quest-section"><h3>💎 Island Treasure Expeditions</h3><p>Send up to two Dodos exploring at once. Each expedition takes up to one hour, with faster returns for rarer Dodos. Collect your treasure when they return!</p><div id="treasureStatus" class="small"></div><div id="treasureExpeditionSlots" class="treasure-expedition-grid"></div></section>
 <section class="quest-section"><h3>🚤 Delivery Orders</h3><p class="small">Complete crop requests for larger rewards. Three orders are available at a time.</p><div id="deliveryOrders" class="economy-grid"></div></section>
 <section class="quest-section"><h3>🎁 Daily Login Rewards</h3><p class="small">Claim one reward each calendar day. Consecutive visits build your seven-day reward cycle.</p><div id="loginRewardCard" class="economy-card"></div></section>
 <section class="quest-section"><h3>📊 Money Statistics</h3><div class="economy-stats"><article class="economy-card"><b>🪙 Lifetime earned</b><strong id="economyTotalEarned">0</strong></article><article class="economy-card"><b>🛍️ Lifetime spent</b><strong id="economyTotalSpent">0</strong></article><article class="economy-card"><b>💰 Current balance</b><strong id="economyCurrentBalance">100</strong></article></div><div id="economyBreakdown" class="economy-card"></div></section>
@@ -255,7 +265,7 @@ let seedsRecovered = 0;
 let harvestedCropTypes = [];
 let rewardedAchievementIds = [];
 let cropInventory = {apple:0,carrot:0,banana:0,pineapple:0};
-function createEconomyState(){return {totalEarned:0,totalSpent:0,earnedBy:{market:0,care:0,treasure:0,delivery:0,login:0,achievement:0,dodoSale:0},spentBy:{eggShop:0,seedShop:0,plotShop:0},careDate:"",careEarned:0,treasureDate:"",treasureClaims:0,loginDate:"",loginStreak:0,deliveryOrders:[],nextOrderId:1};}
+function createEconomyState(){return {totalEarned:0,totalSpent:0,earnedBy:{market:0,care:0,treasure:0,delivery:0,login:0,achievement:0,dodoSale:0},spentBy:{eggShop:0,seedShop:0,plotShop:0},careDate:"",careEarned:0,treasureDate:"",treasureClaims:0,treasureExpeditions:[null,null],loginDate:"",loginStreak:0,deliveryOrders:[],nextOrderId:1};}
 let economyState=createEconomyState();
 let toastQueue = [];
 let toastShowing = false;
@@ -393,6 +403,8 @@ function loadGame() {
     const economyDefaults=createEconomyState();
     economyState=saved.economyState&&typeof saved.economyState==="object"?{...economyDefaults,...saved.economyState,earnedBy:{...economyDefaults.earnedBy,...(saved.economyState.earnedBy||{})},spentBy:{...economyDefaults.spentBy,...(saved.economyState.spentBy||{})}}:economyDefaults;
     if(!Array.isArray(economyState.deliveryOrders))economyState.deliveryOrders=[];
+    if(!Array.isArray(economyState.treasureExpeditions))economyState.treasureExpeditions=[null,null];
+    economyState.treasureExpeditions=Array.from({length:2},(_,i)=>{const e=economyState.treasureExpeditions[i];return e&&Number.isInteger(e.petIndex)&&e.petIndex>=0&&Number.isFinite(e.endsAt)?{petIndex:e.petIndex,startedAt:Number.isFinite(e.startedAt)?e.startedAt:Date.now(),endsAt:e.endsAt}:null;});
     if(!Number.isFinite(economyState.nextOrderId)||economyState.nextOrderId<1)economyState.nextOrderId=1;
   } catch(error) {
     console.warn("Saved game data could not be loaded; starting a fresh island.", error);
@@ -920,10 +932,12 @@ function sellDodo(index) {
   if(!Number.isInteger(index) || index < 0 || index >= pets.length) return;
   if(pets.length <= 1) return alert("You must keep at least one Dodo on your island.");
   const pet = pets[index];
+  if((economyState.treasureExpeditions||[]).some(expedition=>expedition&&expedition.petIndex===index))return alert("This Dodo is away on a treasure expedition. Collect its treasure before selling it.");
   const prices = {Common:25,Uncommon:50,Rare:100,Epic:200,Legendary:400,Mythic:800};
   const price = prices[pet.skin.rarity] || 25;
   if(!confirm("Sell "+pet.name+" ("+pet.skin.rarity+") for "+price+" coins? This cannot be undone.")) return;
   pets.splice(index,1);
+  (economyState.treasureExpeditions||[]).forEach(expedition=>{if(expedition&&expedition.petIndex>index)expedition.petIndex--;});
   creditCoins(price,"dodoSale");
   if(selected > index) selected--;
   else if(selected === index) selected = Math.min(index,pets.length-1);
@@ -978,7 +992,53 @@ function creditCoins(amount,source){const n=Math.max(0,Math.floor(Number(amount)
 function debitCoins(amount,source){const n=Math.max(0,Math.floor(Number(amount)||0));if(!n||coins<n)return false;coins-=n;economyState.totalSpent=(economyState.totalSpent||0)+n;if(Object.prototype.hasOwnProperty.call(economyState.spentBy,source))economyState.spentBy[source]+=n;return true;}
 function awardCareCoins(action){const today=localDateKey();if(economyState.careDate!==today){economyState.careDate=today;economyState.careEarned=0;}const reward={feed:2,play:3,rest:2,bathe:2}[action]||0,paid=Math.min(reward,Math.max(0,20-economyState.careEarned));if(paid){economyState.careEarned+=paid;creditCoins(paid,"care");}}
 function sellMarketCrop(key){if(!cropTypes[key])return;const input=document.getElementById("marketQty-"+key),quantity=Math.floor(Number(input&&input.value)||0);if(quantity<1)return alert("Choose at least one crop to sell.");if((cropInventory[key]||0)<quantity)return alert("You do not have enough "+cropTypes[key].name.toLowerCase()+"s.");const total=quantity*marketPrices[key];cropInventory[key]-=quantity;creditCoins(total,"market");update();showAchievementToast("🍍 Market sale complete: +"+total+" coins!");}
-function discoverTreasure(){const today=localDateKey();if(economyState.treasureDate!==today){economyState.treasureDate=today;economyState.treasureClaims=0;}if(economyState.treasureClaims>=2)return alert("You have found both of today's treasures. Come back tomorrow!");economyState.treasureClaims++;const reward=10+Math.floor(Math.random()*31);creditCoins(reward,"treasure");update();showAchievementToast("💎 Treasure discovered! You found "+reward+" coins!");}
+const treasureBaseWaitMs=60*60*1000;
+const treasureRarityReduction={Common:0,Uncommon:0.10,Rare:0.20,Epic:0.30,Legendary:0.40,Mythic:0.50,Royal:0.50};
+function treasureWaitFor(pet){const reduction=treasureRarityReduction[pet&&pet.skin&&pet.skin.rarity]||0;return Math.round(treasureBaseWaitMs*(1-reduction));}
+function treasureEsc(value){return String(value==null?"":value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
+function startTreasureExpedition(slot,petIndex){
+ if(!Number.isInteger(slot)||slot<0||slot>1)return;
+ if(!Array.isArray(economyState.treasureExpeditions))economyState.treasureExpeditions=[null,null];
+ if(economyState.treasureExpeditions[slot])return alert("This expedition spot is already occupied. Collect its treasure first!");
+ const pet=pets[petIndex];if(!pet)return alert("Choose one of your Dodos first.");
+ if(economyState.treasureExpeditions.some((e,i)=>i!==slot&&e&&e.petIndex===petIndex))return alert("That Dodo is already exploring in the other expedition spot.");
+ const now=Date.now(),wait=treasureWaitFor(pet);
+ economyState.treasureExpeditions[slot]={petIndex,startedAt:now,endsAt:now+wait};
+ saveGame();renderEconomy();showAchievementToast("🧭 "+pet.name+" set off on a treasure expedition! They will return in "+formatDuration(wait)+".");
+}
+function collectTreasureExpedition(slot){
+ if(!Number.isInteger(slot)||slot<0||slot>1)return;
+ const expedition=economyState.treasureExpeditions&&economyState.treasureExpeditions[slot];
+ if(!expedition)return;
+ if(Date.now()<expedition.endsAt)return alert("Your Dodo is still exploring. Check back when the countdown is finished!");
+ const pet=pets[expedition.petIndex],reward=10+Math.floor(Math.random()*31),bonusEgg=Math.random()<0.2;
+ creditCoins(reward,"treasure");if(bonusEgg)eggs++;
+ economyState.treasureExpeditions[slot]=null;
+ saveGame();renderEconomy();
+ showAchievementToast("💎 "+(pet?pet.name:"Your Dodo")+" returned with "+reward+" coins!"+(bonusEgg?" 🎁 Bonus surprise: +1 Dodo egg!":""));
+}
+function renderTreasureExpeditions(){
+ const host=document.getElementById("treasureExpeditionSlots");if(!host)return;
+ if(!Array.isArray(economyState.treasureExpeditions))economyState.treasureExpeditions=[null,null];
+ const active=economyState.treasureExpeditions,occupied=active.filter(Boolean).map(e=>e.petIndex),escape=treasureEsc;
+ host.innerHTML=active.map((expedition,slot)=>{
+  if(expedition){
+   const pet=pets[expedition.petIndex];
+   if(!pet){active[slot]=null;return '<article class="treasure-expedition-card"><h4>🧭 Expedition Spot '+(slot+1)+'</h4><p class="treasure-expedition-note">The assigned Dodo is no longer in your collection. This spot is available again.</p></article>';}
+   const remaining=Math.max(0,expedition.endsAt-Date.now()),ready=remaining===0;
+   return '<article class="treasure-expedition-card"><h4>🧭 Expedition Spot '+(slot+1)+'</h4><div class="treasure-dodo-row"><div class="treasure-dodo-portrait" id="treasureDodoPortrait'+slot+'">🦤</div><div><b>'+escape(pet.name)+'</b><div class="treasure-expedition-note">'+escape(pet.skin.name)+' · '+escape(pet.skin.rarity)+' · '+escape(pet.stage)+'</div></div></div><p class="treasure-expedition-time" id="treasureTimer'+slot+'">'+(ready?'✨ Treasure found! Ready to collect!':'⏳ Time remaining: '+formatDuration(remaining))+'</p><p class="treasure-expedition-note">This Dodo is busy exploring and cannot be sent from the other spot.</p><button id="treasureCollect'+slot+'" onclick="collectTreasureExpedition('+slot+')" '+(ready?'':'disabled')+'>💎 Collect treasure</button></article>';
+  }
+  const options=pets.map((pet,index)=>'<option value="'+index+'" '+(occupied.includes(index)?'disabled':'')+'>'+escape(pet.name)+' · '+escape(pet.skin.rarity)+' · '+escape(pet.stage)+(occupied.includes(index)?' (exploring)':'')+'</option>').join("");
+  return '<article class="treasure-expedition-card"><h4>🧭 Expedition Spot '+(slot+1)+'</h4>'+(pets.length?'<p class="treasure-expedition-note">Choose one available Dodo to send exploring.</p><select id="treasureDodoChoice'+slot+'" aria-label="Choose a Dodo for expedition spot '+(slot+1)+'"><option value="">Choose a Dodo…</option>'+options+'</select><button onclick="sendSelectedTreasureDodo('+slot+')">🌴 Send Dodo exploring</button>':'<p class="treasure-expedition-note">Hatch a Dodo before starting an expedition.</p>')+'</article>';
+ }).join("");
+ active.forEach((expedition,slot)=>{if(!expedition)return;const pet=pets[expedition.petIndex],portrait=document.getElementById("treasureDodoPortrait"+slot);if(pet&&portrait)applyApprovedSprite(portrait,pet.skin,pet.stage);});
+ const status=document.getElementById("treasureStatus");
+ if(status)status.textContent=active.filter(Boolean).length+" / 2 expedition spots in use · Rewards: 10–40 coins, with a chance of a bonus Dodo egg.";
+}
+function sendSelectedTreasureDodo(slot){const select=document.getElementById("treasureDodoChoice"+slot),index=select?Number(select.value):NaN;if(!select||select.value==="")return alert("Choose a Dodo for this expedition first.");startTreasureExpedition(slot,index);}
+function refreshTreasureExpeditionTimers(){
+ (economyState.treasureExpeditions||[]).forEach((expedition,slot)=>{if(!expedition)return;const remaining=Math.max(0,expedition.endsAt-Date.now()),timer=document.getElementById("treasureTimer"+slot),button=document.getElementById("treasureCollect"+slot);if(timer)timer.textContent=remaining===0?"✨ Treasure found! Ready to collect!":"⏳ Time remaining: "+formatDuration(remaining);if(button)button.disabled=remaining>0;});
+}
 function completeDelivery(id){const order=economyState.deliveryOrders.find(o=>o.id===id);if(!order||!cropTypes[order.crop])return;if((cropInventory[order.crop]||0)<order.quantity)return alert("You need "+order.quantity+" "+cropTypes[order.crop].name.toLowerCase()+"s to complete this delivery.");cropInventory[order.crop]-=order.quantity;economyState.deliveryOrders=economyState.deliveryOrders.filter(o=>o.id!==id);ensureDeliveryOrders();creditCoins(order.reward,"delivery");update();showAchievementToast("🚤 Delivery completed! +"+order.reward+" coins!");}
 function claimLoginReward(){const today=localDateKey();if(economyState.loginDate===today)return alert("You have already claimed today's login reward.");const gap=dayDifference(economyState.loginDate,today);economyState.loginStreak=economyState.loginDate&&gap===1?(economyState.loginStreak>=7?1:economyState.loginStreak+1):1;economyState.loginDate=today;const day=economyState.loginStreak||1,reward=loginRewards[day-1]||25;creditCoins(reward,"login");update();showAchievementToast("🎁 Day "+day+" login reward: +"+reward+" coins!");}
 function renderEconomy(){
@@ -988,8 +1048,7 @@ function renderEconomy(){
  el("economyMarket").innerHTML=Object.entries(cropTypes).map(([key,crop])=>'<article class="economy-card"><h4>'+crop.icon+' '+crop.name+'</h4><p>In storage: <b>'+cropInventory[key]+'</b></p><p>Market price: <b>'+marketPrices[key]+' coins each</b></p><label for="marketQty-'+key+'">Quantity to sell</label><input id="marketQty-'+key+'" type="number" min="1" max="'+cropInventory[key]+'" value="'+(cropInventory[key]>0?1:0)+'" '+(cropInventory[key]<1?'disabled':'')+'><button onclick="sellMarketCrop(\''+key+'\')" '+(cropInventory[key]<1?'disabled':'')+'>Sell crops</button></article>').join("");
  const today=localDateKey();if(economyState.careDate!==today){economyState.careDate=today;economyState.careEarned=0;}
  el("careRewardStatus").textContent=economyState.careEarned+" / 20 care coins earned today";
- if(economyState.treasureDate!==today){economyState.treasureDate=today;economyState.treasureClaims=0;}
- el("treasureStatus").textContent=economyState.treasureClaims+" / 2 treasures discovered today · Rewards: 10–40 coins";el("treasureButton").disabled=economyState.treasureClaims>=2;
+ renderTreasureExpeditions();
  ensureDeliveryOrders();
  el("deliveryOrders").innerHTML=economyState.deliveryOrders.map(o=>'<article class="economy-card"><h4>📦 Order #'+o.id+'</h4><p>Deliver <b>'+o.quantity+' '+cropTypes[o.crop].name.toLowerCase()+(o.quantity===1?'':'s')+'</b></p><p>Reward: <b>🪙 '+o.reward+' coins</b></p><p>In storage: '+(cropInventory[o.crop]||0)+'</p><button onclick="completeDelivery('+o.id+')" '+((cropInventory[o.crop]||0)<o.quantity?'disabled':'')+'>Complete delivery</button></article>').join("");
  const already=economyState.loginDate===today,day=already?(economyState.loginStreak||1):(economyState.loginDate&&dayDifference(economyState.loginDate,today)===1?(economyState.loginStreak>=7?1:economyState.loginStreak+1):1),reward=loginRewards[day-1]||25;
@@ -1073,6 +1132,7 @@ function renameDodo() {
 
 function refreshFarmTimers(){farmPlots.forEach((plot,index)=>{if(!plot)return;const crop=cropTypes[plot.crop];if(!crop)return;const elapsed=Math.max(0,Date.now()-plot.plantedAt),remaining=Math.max(0,crop.growMs-elapsed),percent=Math.min(100,elapsed/crop.growMs*100),progress=document.getElementById("cropProgress"+index),timer=document.getElementById("cropTimer"+index),harvest=document.getElementById("cropHarvest"+index);if(progress)progress.value=percent;if(timer)timer.textContent=remaining===0?"Ready to harvest!":"Time remaining: "+formatDuration(remaining);if(harvest)harvest.disabled=remaining>0;});}
 window.setInterval(()=>{ensureQuestCycles();renderQuests();const farm=document.getElementById("farmTab");if(farm&&!farm.hidden)refreshFarmTimers();const econ=document.getElementById("economyTab");if(econ&&!econ.hidden)renderEconomy();},60000);
+window.setInterval(()=>{refreshTreasureExpeditionTimers();},1000);
 
 loadApprovedDodoSprites().then(count => {
   console.info("Loaded " + count + " approved individual Dodo sprites.");
