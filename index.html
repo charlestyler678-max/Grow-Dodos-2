@@ -20,7 +20,7 @@ header p{margin:7px 0 0;font-weight:600;color:#eaffdf}
 .tab-bar{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;padding:12px;position:sticky;top:0;z-index:5;background:#f4fff0eF;backdrop-filter:blur(12px);border-block:1px solid #b9dfc5;box-shadow:0 5px 18px #174b3318}
 .tab-bar button{background:#e2f4e6;color:#28624d;font-weight:800;border:1px solid #c5e4ce;border-radius:999px;padding:11px 16px;margin:0;transition:transform .18s,background .18s}
 .tab-bar button[aria-selected="true"]{background:var(--deep);color:white;border-color:var(--sun);box-shadow:0 3px 0 #f1ca68}
-.farm-summary{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:12px 0 18px}.farm-pill{background:#eff9eb;border:1px solid #d4ebd0;border-radius:999px;padding:9px 14px;font-weight:850}.farm-plots{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;text-align:left}.farm-plot{background:linear-gradient(160deg,#f4fbeb,#e6f5df);border:2px solid #cfe6c7;border-radius:18px;padding:14px;min-width:0}.farm-plot h3{margin:0 0 8px;color:var(--deep)}.farm-plot select{width:100%;padding:10px;border:1px solid #b9d8bd;border-radius:10px;background:white;color:var(--ink);font:inherit;margin:6px 0}.farm-plot progress{width:100%;margin:10px 0 4px;height:13px}.farm-plot button{width:100%;margin:7px 0 0}.seed-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px;margin:12px 0}.seed-card{background:#fff8df;border:1px solid #f0dfa9;border-radius:14px;padding:11px;text-align:left}.seed-card button{width:100%;font-size:13px;padding:9px 6px}.food-note{background:#eaf8ec;border-radius:14px;padding:12px;margin:12px auto;max-width:440px}.fullness-label{font-weight:800;color:#3b6b5a;margin:0!important}
+.farm-summary{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:12px 0 18px}.food-inventory-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;margin:12px 0 20px}.food-inventory-card{background:linear-gradient(160deg,#f4fbeb,#e6f5df);border:2px solid #cfe6c7;border-radius:16px;padding:13px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px}.food-inventory-icon{font-size:32px}.food-inventory-card strong{font-size:1.45rem;color:var(--deep)}.food-inventory-card span{font-size:.8rem;color:var(--muted)}.feed-food-choice{display:block;width:100%;max-width:260px;padding:10px;border:1px solid #b9d8bd;border-radius:10px;background:white;color:var(--ink);font:inherit;margin:6px 0 12px}.farm-pill{background:#eff9eb;border:1px solid #d4ebd0;border-radius:999px;padding:9px 14px;font-weight:850}.farm-plots{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;text-align:left}.farm-plot{background:linear-gradient(160deg,#f4fbeb,#e6f5df);border:2px solid #cfe6c7;border-radius:18px;padding:14px;min-width:0}.farm-plot h3{margin:0 0 8px;color:var(--deep)}.farm-plot select{width:100%;padding:10px;border:1px solid #b9d8bd;border-radius:10px;background:white;color:var(--ink);font:inherit;margin:6px 0}.farm-plot progress{width:100%;margin:10px 0 4px;height:13px}.farm-plot button{width:100%;margin:7px 0 0}.seed-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px;margin:12px 0}.seed-card{background:#fff8df;border:1px solid #f0dfa9;border-radius:14px;padding:11px;text-align:left}.seed-card button{width:100%;font-size:13px;padding:9px 6px}.food-note{background:#eaf8ec;border-radius:14px;padding:12px;margin:12px auto;max-width:440px}.fullness-label{font-weight:800;color:#3b6b5a;margin:0!important}
 @media(max-width:480px){.farm-plots{grid-template-columns:1fr}}
 .farm-expansion{margin:22px auto 10px;padding:15px;background:linear-gradient(140deg,#fff8df,#f0f8df);border:2px solid #ead99e;border-radius:18px;max-width:480px}
 .panel{background:var(--card);border:1px solid #fff;border-radius:24px;padding:clamp(18px,4vw,28px);margin:18px auto;max-width:620px;width:calc(100% - 28px);box-shadow:0 12px 30px #245a4219}
@@ -135,6 +135,7 @@ progress{width:min(88%,440px);height:17px;display:block;margin:7px auto 3px;acce
   <p class="fullness-label">🍎 Fullness</p>
   <progress id="hunger" max="100" value="50"></progress>
   <p id="foodNeededText" class="small" aria-live="polite">50 fullness points needed · 2 food to become full</p>
+  <label for="feedFoodChoice" class="small">Food to feed:</label><select id="feedFoodChoice" class="feed-food-choice" aria-label="Choose food to feed your Dodo"><option value="apple">🍎 Apple</option><option value="carrot">🥕 Carrot</option><option value="banana">🍌 Banana</option><option value="pineapple">🍍 Pineapple</option></select>
   <p>⚡ Energy</p>
   <progress id="energy" max="100" value="100"></progress>
   <p>🛁 Cleanliness</p>
@@ -169,7 +170,8 @@ progress{width:min(88%,440px);height:17px;display:block;margin:7px auto 3px;acce
 
 <div class="panel tab-panel" id="farmTab" hidden>
   <h2>🌾 Tropical Farm</h2><p>Grow crops for renewable Dodo food. Crops keep growing while you are away!</p>
-  <div class="farm-summary"><span class="farm-pill">🍎 Food storage: <b id="farmFoodCount">10</b></span><span class="farm-pill">🌱 Plant, grow and harvest</span></div>
+  <div class="farm-summary"><span class="farm-pill">🍎 Total food: <b id="farmFoodCount">10</b></span><span class="farm-pill">🌱 Plant, grow and harvest</span></div>
+  <h3>🍱 Separate food storage</h3><p class="small">Each crop adds food to its own storage. Choose the food you want to give your Dodos.</p><div id="foodInventoryGrid" class="food-inventory-grid"></div>
   <h3>🌿 Your plots</h3><div id="farmPlots" class="farm-plots"></div>
   <section class="farm-expansion"><h3>🏡 Plot Expansion Shop</h3><p class="small">Spend coins to unlock more land. Your new plots stay unlocked when you return!</p><p id="plotExpansionStatus" class="farm-pill" style="display:inline-block"></p><div id="plotExpansionShop"></div></section>
   <h3 style="margin-top:24px">🌰 Seed storage</h3><p class="small">Harvesting crops can return a seed. You can also buy seeds with coins.</p>
@@ -239,7 +241,9 @@ let hatchCount = 0;
 let lastCareDate = "";
 let careStreak = 0;
 let unlockedAchievementIds = [];
-let food = 10;
+let foodInventory = {apple:10,carrot:0,banana:0,pineapple:0};
+let selectedFoodType = "apple";
+function totalFood(){return Object.values(foodInventory).reduce((sum,n)=>sum+(Number.isFinite(n)?Math.max(0,n):0),0);}
 let seeds = {apple:1,carrot:1,banana:1,pineapple:1};
 let farmPlots = Array.from({length:12},()=>null);
 let unlockedPlotCount = 4;
@@ -339,7 +343,7 @@ function saveGame() {
   try {
     localStorage.setItem(GAME_SAVE_KEY, JSON.stringify({
       coins, eggs, pets, selected, hatchCount, lastCareDate, careStreak,
-      unlockedAchievementIds, food, seeds, cropInventory, economyState, farmPlots, cropsPlanted,
+      unlockedAchievementIds, food:totalFood(), foodInventory, seeds, cropInventory, economyState, farmPlots, cropsPlanted,
       cropHarvestCount, totalHarvestedFood, seedsRecovered,
       harvestedCropTypes, rewardedAchievementIds, unlockedPlotCount, questState
     }));
@@ -373,7 +377,7 @@ function loadGame() {
     lastCareDate = typeof saved.lastCareDate === "string" ? saved.lastCareDate : "";
     careStreak = Number.isFinite(saved.careStreak) ? saved.careStreak : 0;
     unlockedAchievementIds = Array.isArray(saved.unlockedAchievementIds) ? saved.unlockedAchievementIds : [];
-    food = Number.isFinite(saved.food) ? Math.max(0,saved.food) : 10;
+    foodInventory = saved.foodInventory && typeof saved.foodInventory==="object" ? {...foodInventory,...Object.fromEntries(Object.keys(foodInventory).map(k=>[k,Number.isFinite(saved.foodInventory[k])?Math.max(0,Math.floor(saved.foodInventory[k])):0]))} : {apple:Number.isFinite(saved.food)?Math.max(0,Math.floor(saved.food)):10,carrot:0,banana:0,pineapple:0};
     if(saved.seeds && typeof saved.seeds === "object") for(const key of Object.keys(seeds)) seeds[key] = Number.isFinite(saved.seeds[key]) ? Math.max(0,saved.seeds[key]) : 0;
     if(Number.isFinite(saved.unlockedPlotCount)) unlockedPlotCount = Math.max(4,Math.min(12,Math.floor(saved.unlockedPlotCount)));
     if(Array.isArray(saved.farmPlots)) farmPlots = Array.from({length:12},(_,i) => {const plot=saved.farmPlots[i];return plot && cropTypes[plot.crop] && Number.isFinite(plot.plantedAt)?{crop:plot.crop,plantedAt:plot.plantedAt}:null;});
@@ -396,7 +400,7 @@ function loadGame() {
 }
 
 
-function resetInMemoryGameState(){questState={dailyKey:"",weeklyKey:"",daily:[],weekly:[],keepsakes:[]};economyState=createEconomyState();cropInventory={apple:0,carrot:0,banana:0,pineapple:0};coins=100;eggs=1;pets=[];selected=-1;hatchCount=0;lastCareDate="";careStreak=0;unlockedAchievementIds=[];food=10;seeds={apple:1,carrot:1,banana:1,pineapple:1};farmPlots=Array.from({length:12},()=>null);unlockedPlotCount=4;cropsPlanted=0;cropHarvestCount=0;totalHarvestedFood=0;seedsRecovered=0;harvestedCropTypes=[];rewardedAchievementIds=[];toastQueue=[];toastShowing=false;}
+function resetInMemoryGameState(){questState={dailyKey:"",weeklyKey:"",daily:[],weekly:[],keepsakes:[]};economyState=createEconomyState();cropInventory={apple:0,carrot:0,banana:0,pineapple:0};coins=100;eggs=1;pets=[];selected=-1;hatchCount=0;lastCareDate="";careStreak=0;unlockedAchievementIds=[];foodInventory={apple:10,carrot:0,banana:0,pineapple:0};selectedFoodType="apple";seeds={apple:1,carrot:1,banana:1,pineapple:1};farmPlots=Array.from({length:12},()=>null);unlockedPlotCount=4;cropsPlanted=0;cropHarvestCount=0;totalHarvestedFood=0;seedsRecovered=0;harvestedCropTypes=[];rewardedAchievementIds=[];toastQueue=[];toastShowing=false;}
 function openTesterPanel(){if(!testerMode){saveGame();testerMode=true;GAME_SAVE_KEY=TEST_SAVE_KEY;resetInMemoryGameState();loadGame();update();}document.getElementById("testerTabButton").hidden=false;document.getElementById("testerModeBadge").hidden=false;const homeButton=document.querySelector('.tab-bar button[onclick*="homeTab"]');showTab("homeTab",homeButton);renderTesterControls();}
 function closeTesterPanel(){if(testerMode){saveGame();testerMode=false;GAME_SAVE_KEY=NORMAL_SAVE_KEY;resetInMemoryGameState();loadGame();update();}document.getElementById("testerModeBadge").hidden=true;document.getElementById("testerTabButton").hidden=true;const homeButton=document.querySelector('.tab-bar button[onclick*="homeTab"]');showTab("homeTab",homeButton);}
 function switchTesterWorld(){closeTesterPanel();}
@@ -408,7 +412,7 @@ function refreshTesterDodoOptions(){const el=document.getElementById("testerDodo
 function selectTesterDodo(value){const i=Number(value);if(Number.isInteger(i)&&i>=0&&i<pets.length){selected=i;update();syncTesterCareInputs();renderTesterPreview();}}
 function selectedTesterPet(){const el=document.getElementById("testerDodoSelect"),i=el?Number(el.value):selected;return Number.isInteger(i)&&i>=0&&i<pets.length?i:-1;}
 function syncTesterCareInputs(){const i=selectedTesterPet(),p=i>=0?pets[i]:null;[["testerFullness",p?p.hunger:0],["testerHappiness",p?p.happy:0],["testerEnergy",p?p.energy:0],["testerClean",p?p.clean:0]].forEach(([id,v])=>{const el=document.getElementById(id);if(el)el.value=Math.round(v);});}
-function adjustTesterResource(dir){if(!testerMode)return;const type=document.getElementById("testerResource").value,n=Math.floor(Number(document.getElementById("testerAmount").value));if(!Number.isFinite(n)||n<1)return alert("Enter an amount greater than zero.");if(type==="coins")coins=Math.max(0,coins+dir*n);else if(type==="eggs")eggs=Math.max(0,eggs+dir*n);else food=Math.max(0,food+dir*n);update();}
+function adjustTesterResource(dir){if(!testerMode)return;const type=document.getElementById("testerResource").value,n=Math.floor(Number(document.getElementById("testerAmount").value));if(!Number.isFinite(n)||n<1)return alert("Enter an amount greater than zero.");if(type==="coins")coins=Math.max(0,coins+dir*n);else if(type==="eggs")eggs=Math.max(0,eggs+dir*n);else foodInventory.apple=Math.max(0,foodInventory.apple+dir*n);update();}
 function testerResetEconomyDay(type){if(!testerMode)return;if(type==="login")economyState.loginDate="";if(type==="treasure"){economyState.treasureDate="";economyState.treasureClaims=0;}update();alert("Tester "+type+" reset.");}
 function testerRefreshOrders(){if(!testerMode)return;economyState.deliveryOrders=[];ensureDeliveryOrders();update();}
 function testerResetEconomyStats(){if(!testerMode)return;if(!confirm("Reset the Tester Island economy statistics?"))return;economyState.totalEarned=0;economyState.totalSpent=0;Object.keys(economyState.earnedBy).forEach(k=>economyState.earnedBy[k]=0);Object.keys(economyState.spentBy).forEach(k=>economyState.spentBy[k]=0);update();}
@@ -420,7 +424,7 @@ function applyTesterCare(){const i=selectedTesterPet();if(i<0)return alert("Spaw
 function maxTesterCare(){const i=selectedTesterPet();if(i<0)return alert("Spawn a Dodo first.");const p=pets[i],m=maxStatsFor(p);p.hunger=m.fullness;p.happy=m.happy;p.energy=m.energy;p.clean=m.clean;selected=i;update();syncTesterCareInputs();}
 function unlockTesterPlots(){if(testerMode){unlockedPlotCount=12;update();}}
 function finishTesterCrops(){if(testerMode){farmPlots.forEach(p=>{if(p&&cropTypes[p.crop])p.plantedAt=Date.now()-cropTypes[p.crop].growMs;});update();}}
-function addTesterFarmSupplies(){if(testerMode){food+=100;Object.keys(seeds).forEach(k=>seeds[k]+=25);update();}}
+function addTesterFarmSupplies(){if(testerMode){Object.keys(foodInventory).forEach(k=>foodInventory[k]+=25);Object.keys(seeds).forEach(k=>seeds[k]+=25);update();}}
 function ensureTesterDodo(name,stage){let p=pets.find(x=>x.skin.name===name);if(!p){const skin=skins.find(x=>x.name===name);p={name:"Test "+name,skin,stage:"Adult",xp:0,happy:0,hunger:0,energy:0,clean:0};pets.push(p);hatchCount++;}p.stage=stage||"Adult";const m=maxStatsFor(p);p.happy=m.happy;p.hunger=m.fullness;p.energy=m.energy;p.clean=m.clean;return p;}
 function prepareTesterAchievement(id){const all=()=>skins.forEach(s=>ensureTesterDodo(s.name));if(id==="first-feather")ensureTesterDodo("Coastal");else if(id==="egg-collector")hatchCount=Math.max(5,hatchCount);else if(id==="dodo-family"){while(pets.length<5)ensureTesterDodo(skins[pets.length%skins.length].name);}else if(id==="colourful-collection")skins.slice(0,5).forEach(s=>ensureTesterDodo(s.name));else if(id==="full-house")all();else if(id==="tropical-legend"){all();hatchCount=Math.max(13,hatchCount);careStreak=7;lastCareDate=localDateKey();cropsPlanted=Math.max(100,cropsPlanted);cropHarvestCount=Math.max(100,cropHarvestCount);totalHarvestedFood=Math.max(500,totalHarvestedFood);seedsRecovered=Math.max(10,seedsRecovered);harvestedCropTypes=Object.keys(cropTypes);}else if(id==="rare-discovery")ensureTesterDodo("Nightfall");else if(id==="rarity-hunter")["Coastal","Glacier","Nightfall","Stormborn","Crystalheart","Regalis"].forEach(n=>ensureTesterDodo(n));else if(id==="mythical-encounter")ensureTesterDodo("Regalis");else if(id==="growing-up")ensureTesterDodo("Coastal","Teen");else if(id==="fully-grown")ensureTesterDodo("Coastal","Adult");else if(id==="master-breeder"){skins.slice(0,10).forEach(s=>ensureTesterDodo(s.name));while(pets.filter(p=>p.stage==="Adult").length<10)ensureTesterDodo(skins[pets.length%skins.length].name);}else if(id==="perfect-care")ensureTesterDodo("Coastal");else if(id==="dedicated-keeper"){careStreak=7;lastCareDate=localDateKey();}else if(id==="first-harvest")cropHarvestCount=Math.max(1,cropHarvestCount);else if(id==="green-thumb")cropsPlanted=Math.max(10,cropsPlanted);else if(id==="bountiful-harvest")totalHarvestedFood=Math.max(100,totalHarvestedFood);else if(id==="seed-starter")cropsPlanted=Math.max(5,cropsPlanted);else if(id==="harvest-expert")cropHarvestCount=Math.max(25,cropHarvestCount);else if(id==="seed-saver")seedsRecovered=Math.max(10,seedsRecovered);else if(id==="tropical-variety")harvestedCropTypes=Object.keys(cropTypes);else if(id==="food-provider")totalHarvestedFood=Math.max(500,totalHarvestedFood);else if(id==="island-farming-legend"){cropsPlanted=Math.max(100,cropsPlanted);cropHarvestCount=Math.max(100,cropHarvestCount);}}
 function unlockTesterAchievement(){if(!testerMode)return;prepareTesterAchievement(document.getElementById("testerAchievement").value);update();renderTesterControls();}
@@ -639,8 +643,8 @@ function update() {
     dodoPortrait.removeAttribute("aria-label");
     document.getElementById("foodNeededText").textContent = "Hatch a Dodo to see how much food it needs.";
   }
-  document.getElementById("foodCount").textContent = food;
-  document.getElementById("farmFoodCount").textContent = food;
+  document.getElementById("foodCount").textContent = totalFood();
+  document.getElementById("farmFoodCount").textContent = totalFood();
   renderFarm();
   renderEconomy();
 
@@ -953,9 +957,10 @@ function addXP(p, amount) {
 
 function feed() {
   if(selected < 0) return;
-  if(food < 1) return alert("You are out of food! Visit the Tropical Farm to plant and harvest crops.");
+  const choice=document.getElementById("feedFoodChoice");if(choice)selectedFoodType=choice.value;
+  if(!foodInventory[selectedFoodType]||foodInventory[selectedFoodType]<1)return alert("You are out of "+(cropTypes[selectedFoodType]?.name||"that food")+"! Harvest more from the Tropical Farm or choose another food.");
   let p = pets[selected];
-  food--;
+  foodInventory[selectedFoodType]--;
   recordDailyCare();
   trackQuest("feed");trackQuest("care");
   p.hunger = Math.min(maxStatsFor(p).fullness,p.hunger + 25);
@@ -966,6 +971,7 @@ function feed() {
 }
 
 const marketPrices={apple:3,carrot:5,banana:8,pineapple:14};
+document.addEventListener("change",event=>{if(event.target&&event.target.id==="feedFoodChoice")selectedFoodType=event.target.value;});
 const loginRewards=[25,35,45,60,75,100,150];
 function ensureDeliveryOrders(){while(economyState.deliveryOrders.length<3){const keys=Object.keys(cropTypes),key=keys[Math.floor(Math.random()*keys.length)],quantity={apple:5,carrot:4,banana:3,pineapple:2}[key],reward={apple:25,carrot:30,banana:36,pineapple:40}[key];economyState.deliveryOrders.push({id:economyState.nextOrderId++,crop:key,quantity,reward});}}
 function creditCoins(amount,source){const n=Math.max(0,Math.floor(Number(amount)||0));if(!n)return;coins+=n;economyState.totalEarned=(economyState.totalEarned||0)+n;if(Object.prototype.hasOwnProperty.call(economyState.earnedBy,source))economyState.earnedBy[source]+=n;}
@@ -1004,7 +1010,9 @@ function renderFarm() {
     return '<article class="farm-plot"><h3>'+crop.icon+' '+crop.name+'</h3><p class="small">Plot '+(index+1)+' · Harvest reward: '+crop.food+' food</p><progress id="cropProgress'+index+'" max="100" value="'+percent+'"></progress><p class="small" id="cropTimer'+index+'">'+(ready?'Ready to harvest!':'Time remaining: '+formatDuration(remaining))+'</p><button id="cropHarvest'+index+'" '+(ready?'':'disabled')+' onclick="harvestCrop('+index+')">🧺 Harvest crop</button></article>';
   }).join("");
   seedsEl.innerHTML=Object.entries(cropTypes).map(([key,crop])=>'<article class="seed-card"><b>'+crop.icon+' '+crop.name+' seeds</b><p>In storage: <strong>'+seeds[key]+'</strong></p><p class="small">Buy for '+crop.seedCost+' coins</p><button onclick="buySeeds(\''+key+'\')">Buy 1 seed</button></article>').join("");
-  document.getElementById("farmFoodCount").textContent=food;document.getElementById("foodCount").textContent=food;
+  document.getElementById("farmFoodCount").textContent=totalFood();document.getElementById("foodCount").textContent=totalFood();
+  const foodGrid=document.getElementById("foodInventoryGrid");if(foodGrid)foodGrid.innerHTML=Object.entries(cropTypes).map(([key,crop])=>'<article class="food-inventory-card"><div class="food-inventory-icon">'+crop.icon+'</div><b>'+crop.name+'s</b><strong>'+(foodInventory[key]||0)+'</strong><span>food units</span></article>').join("");
+  const feedChoice=document.getElementById("feedFoodChoice");if(feedChoice){if(!foodInventory[selectedFoodType])selectedFoodType="apple";feedChoice.value=selectedFoodType;}
   const shop=document.getElementById("plotExpansionShop"),status=document.getElementById("plotExpansionStatus");
   if(shop&&status){const nextCost=plotExpansionCosts[unlockedPlotCount-4];status.textContent=unlockedPlotCount+" / 12 plots unlocked";shop.innerHTML=unlockedPlotCount>=12?'<p class="small">🎉 All farming plots unlocked!</p>':'<p>Next plot ('+(unlockedPlotCount+1)+'): 🪙 '+nextCost+' coins</p><button onclick="buyFarmPlot()" '+(coins<nextCost?'disabled':'')+'>🌱 Unlock next plot</button>' ;}
 }
@@ -1012,7 +1020,7 @@ function formatDuration(ms){const t=Math.ceil(ms/1000),h=Math.floor(t/3600),m=Ma
 function plantCrop(i){if(!Number.isInteger(i)||i<0||i>=farmPlots.length||farmPlots[i])return;const sel=document.getElementById("cropChoice"+i),key=sel&&sel.value;if(!cropTypes[key])return;if(seeds[key]<1)return alert("You need "+cropTypes[key].name+" seeds. Buy some or harvest crops to recover seeds.");seeds[key]--;farmPlots[i]={crop:key,plantedAt:Date.now()};cropsPlanted++;trackQuest("plant");update();}
 function buySeeds(key){const crop=cropTypes[key];if(!crop)return;if(coins<crop.seedCost)return alert("Not enough coins to buy these seeds!");if(!debitCoins(crop.seedCost,"seedShop"))return;seeds[key]++;update();}
 function buyFarmPlot(){if(unlockedPlotCount>=12)return alert("You have already unlocked every farming plot!");const cost=plotExpansionCosts[unlockedPlotCount-4];if(coins<cost)return alert("You need "+cost+" coins to unlock the next plot.");if(!debitCoins(cost,"plotShop"))return;unlockedPlotCount++;showAchievementToast("🌱 Farming plot "+unlockedPlotCount+" unlocked!");update();}
-function harvestCrop(i){const plot=farmPlots[i];if(!plot||!cropTypes[plot.crop])return;const crop=cropTypes[plot.crop];if(Date.now()-plot.plantedAt<crop.growMs)return alert("This crop is still growing!");food+=crop.food;cropInventory[plot.crop]=(cropInventory[plot.crop]||0)+1;totalHarvestedFood+=crop.food;cropHarvestCount++;if(plot.crop==="pineapple"){const kp=questState.keepsakeProgress||(questState.keepsakeProgress={dailyClaims:0,weeklyClaims:0,pineappleHarvests:0});kp.pineappleHarvests++;}trackQuest("harvest");trackQuest("variety",new Set(harvestedCropTypes.concat(plot.crop)).size>new Set(harvestedCropTypes).size?1:0);if(!harvestedCropTypes.includes(plot.crop))harvestedCropTypes.push(plot.crop);if(Math.random()<crop.seedChance){seeds[plot.crop]++;seedsRecovered++;trackQuest("seed");showAchievementToast("🌱 You recovered a "+crop.name+" seed!");}farmPlots[i]=null;update();}
+function harvestCrop(i){const plot=farmPlots[i];if(!plot||!cropTypes[plot.crop])return;const crop=cropTypes[plot.crop];if(Date.now()-plot.plantedAt<crop.growMs)return alert("This crop is still growing!");foodInventory[plot.crop]=(foodInventory[plot.crop]||0)+crop.food;cropInventory[plot.crop]=(cropInventory[plot.crop]||0)+1;totalHarvestedFood+=crop.food;cropHarvestCount++;if(plot.crop==="pineapple"){const kp=questState.keepsakeProgress||(questState.keepsakeProgress={dailyClaims:0,weeklyClaims:0,pineappleHarvests:0});kp.pineappleHarvests++;}trackQuest("harvest");trackQuest("variety",new Set(harvestedCropTypes.concat(plot.crop)).size>new Set(harvestedCropTypes).size?1:0);if(!harvestedCropTypes.includes(plot.crop))harvestedCropTypes.push(plot.crop);if(Math.random()<crop.seedChance){seeds[plot.crop]++;seedsRecovered++;trackQuest("seed");showAchievementToast("🌱 You recovered a "+crop.name+" seed!");}farmPlots[i]=null;update();}
 
 function play() {
   if(selected < 0) return;
