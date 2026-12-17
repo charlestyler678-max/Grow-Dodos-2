@@ -263,6 +263,7 @@ let cropHarvestCount = 0;
 let totalHarvestedFood = 0;
 let seedsRecovered = 0;
 let harvestedCropTypes = [];
+let plantedCropTypes = [];
 let rewardedAchievementIds = [];
 let cropInventory = {apple:0,carrot:0,banana:0,pineapple:0};
 function createEconomyState(){return {totalEarned:0,totalSpent:0,earnedBy:{market:0,care:0,treasure:0,delivery:0,login:0,achievement:0,dodoSale:0},spentBy:{eggShop:0,seedShop:0,plotShop:0},careDate:"",careEarned:0,treasureDate:"",treasureClaims:0,treasureExpeditions:[null,null],loginDate:"",loginStreak:0,deliveryOrders:[],nextOrderId:1};}
@@ -355,7 +356,7 @@ function saveGame() {
       coins, eggs, pets, selected, hatchCount, lastCareDate, careStreak,
       unlockedAchievementIds, food:totalFood(), foodInventory, seeds, cropInventory, economyState, farmPlots, cropsPlanted,
       cropHarvestCount, totalHarvestedFood, seedsRecovered,
-      harvestedCropTypes, rewardedAchievementIds, unlockedPlotCount, questState
+      harvestedCropTypes, plantedCropTypes, rewardedAchievementIds, unlockedPlotCount, questState
     }));
   } catch(error) {
     console.warn("Game progress could not be saved in this browser:", error);
@@ -397,6 +398,7 @@ function loadGame() {
     totalHarvestedFood = Number.isFinite(saved.totalHarvestedFood) ? saved.totalHarvestedFood : 0;
     seedsRecovered = Number.isFinite(saved.seedsRecovered) ? Math.max(0,saved.seedsRecovered) : 0;
     harvestedCropTypes = Array.isArray(saved.harvestedCropTypes) ? saved.harvestedCropTypes.filter(key=>cropTypes[key]) : [];
+    plantedCropTypes = Array.isArray(saved.plantedCropTypes) ? saved.plantedCropTypes.filter(key=>cropTypes[key]) : [];
     rewardedAchievementIds = Array.isArray(saved.rewardedAchievementIds) ? saved.rewardedAchievementIds : [];
     questState = saved.questState || {dailyKey:"",weeklyKey:"",daily:[],weekly:[],keepsakes:[]};
     cropInventory = saved.cropInventory && typeof saved.cropInventory==="object" ? {...cropInventory,...Object.fromEntries(Object.keys(cropInventory).map(k=>[k,Number.isFinite(saved.cropInventory[k])?Math.max(0,Math.floor(saved.cropInventory[k])):0]))} : {...cropInventory};
@@ -688,9 +690,10 @@ function update() {
     {id:"harvest-expert",group:"🌾 Farm",title:"🧺 Harvest Expert",detail:"Harvest 25 crops.",progress:cropHarvestCount,goal:25,unlocked:cropHarvestCount>=25,reward:30},
     {id:"seed-saver",group:"🌾 Farm",title:"🌱 Seed Saver",detail:"Recover 10 seeds from harvested crops.",progress:seedsRecovered,goal:10,unlocked:seedsRecovered>=10,reward:25},
     {id:"tropical-variety",group:"🌾 Farm",title:"🍍 Tropical Variety",detail:"Harvest all four crop varieties.",progress:new Set(harvestedCropTypes).size,goal:4,unlocked:Object.keys(cropTypes).every(key=>harvestedCropTypes.includes(key)),reward:40},
+    {id:"master-farmer",group:"🌾 Farm",title:"🌾 Master Farmer",detail:"Plant and harvest each of the four crop types at least once.",progress:Object.keys(cropTypes).filter(key=>plantedCropTypes.includes(key)).length+Object.keys(cropTypes).filter(key=>harvestedCropTypes.includes(key)).length,goal:8,unlocked:Object.keys(cropTypes).every(key=>plantedCropTypes.includes(key)&&harvestedCropTypes.includes(key)),reward:250},
     {id:"food-provider",group:"🌾 Farm",title:"🍎 Food Provider",detail:"Harvest 500 food in total.",progress:totalHarvestedFood,goal:500,unlocked:totalHarvestedFood>=500,reward:75},
     {id:"island-farming-legend",group:"🌾 Farm",title:"🏝️ Island Farming Legend",detail:"Plant 100 crops and harvest 100 crops.",progress:Math.min(cropsPlanted,cropHarvestCount),goal:100,unlocked:cropsPlanted>=100&&cropHarvestCount>=100,reward:150},
-    {id:"tropical-legend",group:"🏆 Special",title:"🏆 Tropical Legend",detail:"Unlock every other achievement.",progress:0,goal:22,unlocked:false,reward:500}
+    {id:"tropical-legend",group:"🏆 Special",title:"🏆 Tropical Legend",detail:"Unlock every other achievement.",progress:0,goal:23,unlocked:false,reward:500}
   ];
   const otherAchievements = achievementData.filter(a=>a.id!=="tropical-legend");
   const tropicalLegend = otherAchievements.every(a=>a.unlocked);
@@ -1078,7 +1081,7 @@ function renderFarm() {
   if(shop&&status){const nextCost=plotExpansionCosts[unlockedPlotCount-4];status.textContent=unlockedPlotCount+" / 12 plots unlocked";shop.innerHTML=unlockedPlotCount>=12?'<p class="small">🎉 All farming plots unlocked!</p>':'<p>Next plot ('+(unlockedPlotCount+1)+'): 🪙 '+nextCost+' coins</p><button onclick="buyFarmPlot()" '+(coins<nextCost?'disabled':'')+'>🌱 Unlock next plot</button>' ;}
 }
 function formatDuration(ms){const t=Math.ceil(ms/1000),h=Math.floor(t/3600),m=Math.floor(t%3600/60),sec=t%60;return h?h+'h '+m+'m':m?m+'m '+sec+'s':sec+'s';}
-function plantCrop(i){if(!Number.isInteger(i)||i<0||i>=farmPlots.length||farmPlots[i])return;const sel=document.getElementById("cropChoice"+i),key=sel&&sel.value;if(!cropTypes[key])return;if(seeds[key]<1)return alert("You need "+cropTypes[key].name+" seeds. Buy some or harvest crops to recover seeds.");seeds[key]--;farmPlots[i]={crop:key,plantedAt:Date.now()};cropsPlanted++;trackQuest("plant");update();}
+function plantCrop(i){if(!Number.isInteger(i)||i<0||i>=farmPlots.length||farmPlots[i])return;const sel=document.getElementById("cropChoice"+i),key=sel&&sel.value;if(!cropTypes[key])return;if(seeds[key]<1)return alert("You need "+cropTypes[key].name+" seeds. Buy some or harvest crops to recover seeds.");seeds[key]--;farmPlots[i]={crop:key,plantedAt:Date.now()};cropsPlanted++;if(!plantedCropTypes.includes(key))plantedCropTypes.push(key);trackQuest("plant");update();}
 function buySeeds(key){const crop=cropTypes[key];if(!crop)return;if(coins<crop.seedCost)return alert("Not enough coins to buy these seeds!");if(!debitCoins(crop.seedCost,"seedShop"))return;seeds[key]++;update();}
 function buyFarmPlot(){if(unlockedPlotCount>=12)return alert("You have already unlocked every farming plot!");const cost=plotExpansionCosts[unlockedPlotCount-4];if(coins<cost)return alert("You need "+cost+" coins to unlock the next plot.");if(!debitCoins(cost,"plotShop"))return;unlockedPlotCount++;showAchievementToast("🌱 Farming plot "+unlockedPlotCount+" unlocked!");update();}
 function harvestCrop(i){const plot=farmPlots[i];if(!plot||!cropTypes[plot.crop])return;const crop=cropTypes[plot.crop];if(Date.now()-plot.plantedAt<crop.growMs)return alert("This crop is still growing!");foodInventory[plot.crop]=(foodInventory[plot.crop]||0)+crop.food;cropInventory[plot.crop]=(cropInventory[plot.crop]||0)+1;totalHarvestedFood+=crop.food;cropHarvestCount++;if(plot.crop==="pineapple"){const kp=questState.keepsakeProgress||(questState.keepsakeProgress={dailyClaims:0,weeklyClaims:0,pineappleHarvests:0});kp.pineappleHarvests++;}trackQuest("harvest");trackQuest("variety",new Set(harvestedCropTypes.concat(plot.crop)).size>new Set(harvestedCropTypes).size?1:0);if(!harvestedCropTypes.includes(plot.crop))harvestedCropTypes.push(plot.crop);if(Math.random()<crop.seedChance){seeds[plot.crop]++;seedsRecovered++;trackQuest("seed");showAchievementToast("🌱 You recovered a "+crop.name+" seed!");}farmPlots[i]=null;update();}
