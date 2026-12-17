@@ -681,7 +681,7 @@ function update() {
       showAchievementToast("🏆 Achievement unlocked: " + a.title);
     }
     if(a.unlocked && a.reward && !rewardedAchievementIds.includes(a.id)) {
-      coins += a.reward;
+      creditCoins(a.reward,"achievement");
       rewardedAchievementIds.push(a.id);
       showAchievementToast("🪙 " + a.title + " reward: +" + a.reward + " coins!");
     }
@@ -914,7 +914,7 @@ function sellDodo(index) {
   const price = prices[pet.skin.rarity] || 25;
   if(!confirm("Sell "+pet.name+" ("+pet.skin.rarity+") for "+price+" coins? This cannot be undone.")) return;
   pets.splice(index,1);
-  coins += price;
+  creditCoins(price,"dodoSale");
   if(selected > index) selected--;
   else if(selected === index) selected = Math.min(index,pets.length-1);
   if(selected < 0 || selected >= pets.length) selected = pets.length-1;
@@ -924,7 +924,7 @@ function sellDodo(index) {
 
 function buyEgg() {
   if(coins < 50) return alert("Not enough coins!");
-  coins -= 50;
+  if(!debitCoins(50,"eggShop")) return;
   eggs++;
   update();
 }
@@ -955,8 +955,37 @@ function feed() {
   p.hunger = Math.min(maxStatsFor(p).fullness,p.hunger + 25);
   p.happy = Math.min(maxStatsFor(p).happy,p.happy + 5);
   addXP(p, 20);
-  coins += 5;
+  awardCareCoins("feed");
   update();
+}
+
+const marketPrices={apple:3,carrot:5,banana:8,pineapple:14};
+const loginRewards=[25,35,45,60,75,100,150];
+function ensureDeliveryOrders(){while(economyState.deliveryOrders.length<3){const keys=Object.keys(cropTypes),key=keys[Math.floor(Math.random()*keys.length)],quantity={apple:5,carrot:4,banana:3,pineapple:2}[key],reward={apple:25,carrot:30,banana:36,pineapple:40}[key];economyState.deliveryOrders.push({id:economyState.nextOrderId++,crop:key,quantity,reward});}}
+function creditCoins(amount,source){const n=Math.max(0,Math.floor(Number(amount)||0));if(!n)return;coins+=n;economyState.totalEarned=(economyState.totalEarned||0)+n;if(Object.prototype.hasOwnProperty.call(economyState.earnedBy,source))economyState.earnedBy[source]+=n;saveGame();}
+function debitCoins(amount,source){const n=Math.max(0,Math.floor(Number(amount)||0));if(!n||coins<n)return false;coins-=n;economyState.totalSpent=(economyState.totalSpent||0)+n;if(Object.prototype.hasOwnProperty.call(economyState.spentBy,source))economyState.spentBy[source]+=n;saveGame();return true;}
+function awardCareCoins(action){const today=localDateKey();if(economyState.careDate!==today){economyState.careDate=today;economyState.careEarned=0;}const reward={feed:2,play:3,rest:2,bathe:2}[action]||0,paid=Math.min(reward,Math.max(0,20-economyState.careEarned));if(paid){economyState.careEarned+=paid;creditCoins(paid,"care");}}
+function sellMarketCrop(key){if(!cropTypes[key])return;const input=document.getElementById("marketQty-"+key),quantity=Math.floor(Number(input&&input.value)||0);if(quantity<1)return alert("Choose at least one crop to sell.");if((cropInventory[key]||0)<quantity)return alert("You do not have enough "+cropTypes[key].name.toLowerCase()+"s.");const total=quantity*marketPrices[key];cropInventory[key]-=quantity;creditCoins(total,"market");update();showAchievementToast("🍍 Market sale complete: +"+total+" coins!");}
+function discoverTreasure(){const today=localDateKey();if(economyState.treasureDate!==today){economyState.treasureDate=today;economyState.treasureClaims=0;}if(economyState.treasureClaims>=2)return alert("You have found both of today's treasures. Come back tomorrow!");economyState.treasureClaims++;const reward=10+Math.floor(Math.random()*31);creditCoins(reward,"treasure");update();showAchievementToast("💎 Treasure discovered! You found "+reward+" coins!");}
+function completeDelivery(id){const order=economyState.deliveryOrders.find(o=>o.id===id);if(!order||!cropTypes[order.crop])return;if((cropInventory[order.crop]||0)<order.quantity)return alert("You need "+order.quantity+" "+cropTypes[order.crop].name.toLowerCase()+"s to complete this delivery.");cropInventory[order.crop]-=order.quantity;economyState.deliveryOrders=economyState.deliveryOrders.filter(o=>o.id!==id);ensureDeliveryOrders();creditCoins(order.reward,"delivery");update();showAchievementToast("🚤 Delivery completed! +"+order.reward+" coins!");}
+function claimLoginReward(){const today=localDateKey();if(economyState.loginDate===today)return alert("You have already claimed today's login reward.");const gap=dayDifference(economyState.loginDate,today);economyState.loginStreak=economyState.loginDate&&gap===1?(economyState.loginStreak>=7?1:economyState.loginStreak+1):1;economyState.loginDate=today;const day=economyState.loginStreak||1,reward=loginRewards[day-1]||25;creditCoins(reward,"login");update();showAchievementToast("🎁 Day "+day+" login reward: +"+reward+" coins!");}
+function renderEconomy(){
+ const el=id=>document.getElementById(id),balance=el("economyBalance");if(!balance)return;
+ balance.textContent=coins;el("economyCurrentBalance").textContent=coins;
+ el("economyCropCount").textContent=Object.values(cropInventory).reduce((a,b)=>a+(Number(b)||0),0);
+ el("economyMarket").innerHTML=Object.entries(cropTypes).map(([key,crop])=>'<article class="economy-card"><h4>'+crop.icon+' '+crop.name+'</h4><p>In storage: <b>'+cropInventory[key]+'</b></p><p>Market price: <b>'+marketPrices[key]+' coins each</b></p><label for="marketQty-'+key+'">Quantity to sell</label><input id="marketQty-'+key+'" type="number" min="1" max="'+cropInventory[key]+'" value="'+(cropInventory[key]>0?1:0)+'" '+(cropInventory[key]<1?'disabled':'')+'><button onclick="sellMarketCrop(\''+key+'\')" '+(cropInventory[key]<1?'disabled':'')+'>Sell crops</button></article>').join("");
+ const today=localDateKey();if(economyState.careDate!==today){economyState.careDate=today;economyState.careEarned=0;}
+ el("careRewardStatus").textContent=economyState.careEarned+" / 20 care coins earned today";
+ if(economyState.treasureDate!==today){economyState.treasureDate=today;economyState.treasureClaims=0;}
+ el("treasureStatus").textContent=economyState.treasureClaims+" / 2 treasures discovered today · Rewards: 10–40 coins";el("treasureButton").disabled=economyState.treasureClaims>=2;
+ ensureDeliveryOrders();
+ el("deliveryOrders").innerHTML=economyState.deliveryOrders.map(o=>'<article class="economy-card"><h4>📦 Order #'+o.id+'</h4><p>Deliver <b>'+o.quantity+' '+cropTypes[o.crop].name.toLowerCase()+(o.quantity===1?'':'s')+'</b></p><p>Reward: <b>🪙 '+o.reward+' coins</b></p><p>In storage: '+(cropInventory[o.crop]||0)+'</p><button onclick="completeDelivery('+o.id+')" '+((cropInventory[o.crop]||0)<o.quantity?'disabled':'')+'>Complete delivery</button></article>').join("");
+ const already=economyState.loginDate===today,day=economyState.loginStreak||1,reward=loginRewards[day-1]||25;
+ el("loginRewardCard").innerHTML='<h4>🎁 Day '+day+' of 7</h4><p>Today’s reward: <b>🪙 '+reward+' coins</b></p><p class="small">'+(already?'Reward claimed today. Come back tomorrow!':'Claim your daily island visit reward.')+'</p><button onclick="claimLoginReward()" '+(already?'disabled':'')+'>'+(already?'Claimed today':'Claim daily reward')+'</button>';
+ el("economyTotalEarned").textContent=economyState.totalEarned||0;el("economyTotalSpent").textContent=economyState.totalSpent||0;
+ const names={market:"Tropical Market",care:"Dodo Care",treasure:"Island Treasure",delivery:"Deliveries",login:"Daily Login",achievement:"Achievements",dodoSale:"Dodo Sales"};
+ el("economyBreakdown").innerHTML='<h4>📈 Income by activity</h4>'+Object.entries(names).map(([k,v])=>'<div class="economy-breakdown-row"><span>'+v+'</span><b>🪙 '+(economyState.earnedBy[k]||0)+'</b></div>').join("")+'<h4 style="margin-top:14px">🛍️ Spending by activity</h4>'+Object.entries({eggShop:"Egg purchases",seedShop:"Seed purchases",plotShop:"Farm plot upgrades"}).map(([k,v])=>'<div class="economy-breakdown-row"><span>'+v+'</span><b>🪙 '+(economyState.spentBy[k]||0)+'</b></div>').join("");
+ saveGame();
 }
 
 function renderFarm() {
@@ -975,9 +1004,9 @@ function renderFarm() {
 }
 function formatDuration(ms){const t=Math.ceil(ms/1000),h=Math.floor(t/3600),m=Math.floor(t%3600/60),sec=t%60;return h?h+'h '+m+'m':m?m+'m '+sec+'s':sec+'s';}
 function plantCrop(i){if(!Number.isInteger(i)||i<0||i>=farmPlots.length||farmPlots[i])return;const sel=document.getElementById("cropChoice"+i),key=sel&&sel.value;if(!cropTypes[key])return;if(seeds[key]<1)return alert("You need "+cropTypes[key].name+" seeds. Buy some or harvest crops to recover seeds.");seeds[key]--;farmPlots[i]={crop:key,plantedAt:Date.now()};cropsPlanted++;trackQuest("plant");update();}
-function buySeeds(key){const crop=cropTypes[key];if(!crop)return;if(coins<crop.seedCost)return alert("Not enough coins to buy these seeds!");coins-=crop.seedCost;seeds[key]++;update();}
-function buyFarmPlot(){if(unlockedPlotCount>=12)return alert("You have already unlocked every farming plot!");const cost=plotExpansionCosts[unlockedPlotCount-4];if(coins<cost)return alert("You need "+cost+" coins to unlock the next plot.");coins-=cost;unlockedPlotCount++;showAchievementToast("🌱 Farming plot "+unlockedPlotCount+" unlocked!");update();}
-function harvestCrop(i){const plot=farmPlots[i];if(!plot||!cropTypes[plot.crop])return;const crop=cropTypes[plot.crop];if(Date.now()-plot.plantedAt<crop.growMs)return alert("This crop is still growing!");food+=crop.food;totalHarvestedFood+=crop.food;cropHarvestCount++;if(plot.crop==="pineapple"){const kp=questState.keepsakeProgress||(questState.keepsakeProgress={dailyClaims:0,weeklyClaims:0,pineappleHarvests:0});kp.pineappleHarvests++;}trackQuest("harvest");trackQuest("variety",new Set(harvestedCropTypes.concat(plot.crop)).size>new Set(harvestedCropTypes).size?1:0);if(!harvestedCropTypes.includes(plot.crop))harvestedCropTypes.push(plot.crop);if(Math.random()<crop.seedChance){seeds[plot.crop]++;seedsRecovered++;trackQuest("seed");showAchievementToast("🌱 You recovered a "+crop.name+" seed!");}farmPlots[i]=null;update();}
+function buySeeds(key){const crop=cropTypes[key];if(!crop)return;if(coins<crop.seedCost)return alert("Not enough coins to buy these seeds!");if(!debitCoins(crop.seedCost,"seedShop"))return;seeds[key]++;update();}
+function buyFarmPlot(){if(unlockedPlotCount>=12)return alert("You have already unlocked every farming plot!");const cost=plotExpansionCosts[unlockedPlotCount-4];if(coins<cost)return alert("You need "+cost+" coins to unlock the next plot.");if(!debitCoins(cost,"plotShop"))return;unlockedPlotCount++;showAchievementToast("🌱 Farming plot "+unlockedPlotCount+" unlocked!");update();}
+function harvestCrop(i){const plot=farmPlots[i];if(!plot||!cropTypes[plot.crop])return;const crop=cropTypes[plot.crop];if(Date.now()-plot.plantedAt<crop.growMs)return alert("This crop is still growing!");food+=crop.food;cropInventory[plot.crop]=(cropInventory[plot.crop]||0)+1;totalHarvestedFood+=crop.food;cropHarvestCount++;if(plot.crop==="pineapple"){const kp=questState.keepsakeProgress||(questState.keepsakeProgress={dailyClaims:0,weeklyClaims:0,pineappleHarvests:0});kp.pineappleHarvests++;}trackQuest("harvest");trackQuest("variety",new Set(harvestedCropTypes.concat(plot.crop)).size>new Set(harvestedCropTypes).size?1:0);if(!harvestedCropTypes.includes(plot.crop))harvestedCropTypes.push(plot.crop);if(Math.random()<crop.seedChance){seeds[plot.crop]++;seedsRecovered++;trackQuest("seed");showAchievementToast("🌱 You recovered a "+crop.name+" seed!");}farmPlots[i]=null;update();}
 
 function play() {
   if(selected < 0) return;
@@ -990,7 +1019,7 @@ function play() {
   p.energy = Math.max(0,p.energy - 15);
   p.clean = Math.max(0,p.clean - 5);
   addXP(p, 15);
-  coins += 10;
+  awardCareCoins("play");
   update();
 }
 
@@ -1002,6 +1031,7 @@ function rest() {
   p.energy = Math.min(maxStatsFor(p).energy,p.energy + 35);
   p.happy = Math.min(maxStatsFor(p).happy,p.happy + 5);
   addXP(p, 10);
+  awardCareCoins("rest");
   update();
 }
 
@@ -1014,6 +1044,7 @@ function bathe() {
   p.happy = Math.min(maxStatsFor(p).happy,p.happy + 5);
   p.energy = Math.max(0,p.energy - 5);
   addXP(p, 10);
+  awardCareCoins("bathe");
   update();
 }
 
@@ -1027,7 +1058,7 @@ function renameDodo() {
 }
 
 function refreshFarmTimers(){farmPlots.forEach((plot,index)=>{if(!plot)return;const crop=cropTypes[plot.crop];if(!crop)return;const elapsed=Math.max(0,Date.now()-plot.plantedAt),remaining=Math.max(0,crop.growMs-elapsed),percent=Math.min(100,elapsed/crop.growMs*100),progress=document.getElementById("cropProgress"+index),timer=document.getElementById("cropTimer"+index),harvest=document.getElementById("cropHarvest"+index);if(progress)progress.value=percent;if(timer)timer.textContent=remaining===0?"Ready to harvest!":"Time remaining: "+formatDuration(remaining);if(harvest)harvest.disabled=remaining>0;});}
-window.setInterval(()=>{ensureQuestCycles();renderQuests();const farm=document.getElementById("farmTab");if(farm&&!farm.hidden)refreshFarmTimers();},60000);
+window.setInterval(()=>{ensureQuestCycles();renderQuests();const farm=document.getElementById("farmTab");if(farm&&!farm.hidden)refreshFarmTimers();const econ=document.getElementById("economyTab");if(econ&&!econ.hidden)renderEconomy();},60000);
 
 loadApprovedDodoSprites().then(count => {
   console.info("Loaded " + count + " approved individual Dodo sprites.");
