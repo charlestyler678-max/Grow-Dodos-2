@@ -90,7 +90,8 @@ progress{width:min(88%,440px);height:17px;display:block;margin:7px auto 3px;acce
 #testerPanel .tester-window{max-width:none;min-height:0;margin:0;background:transparent;border:0;border-radius:0;padding:0;box-shadow:none;animation:none}
 #testerPanel .tester-world-scene{display:none}
 #testerPanel .tester-header{background:linear-gradient(115deg,#08766b,#16a078 58%,#79c86c);border-bottom:4px solid #f6d477}
-.quest-section{margin:18px 0;text-align:left}.quest-section h3{color:var(--deep)}.quest-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.quest-card{background:linear-gradient(155deg,#f3fbeb,#fff8df);border:1px solid #d6e8cb;border-radius:15px;padding:13px;text-align:left}.quest-card.completed{border-color:#e6c66a}.quest-card h4{margin:0 0 6px;color:#176b58}.quest-card p{margin:5px 0;font-size:13px}.quest-progress{height:9px;background:#dce9dc;border-radius:99px;overflow:hidden;margin:9px 0}.quest-progress span{display:block;height:100%;background:linear-gradient(90deg,#159878,#ffd36b)}.quest-card button{width:100%;margin:8px 0 0}.quest-clock{font-size:12px;color:var(--muted);font-weight:800}.quest-keepsakes{background:#fff8df;border:1px solid #ead99e;border-radius:14px;padding:12px;margin-top:15px;text-align:left}.keepsake-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin-top:16px}.keepsake-card{background:#f1f9e9;border:1px solid #dcebd1;border-radius:15px;padding:14px;text-align:center;min-height:170px}.keepsake-card.locked{opacity:.68;filter:saturate(.55)}.keepsake-icon{font-size:42px;line-height:1.35}.keepsake-card h3{font-size:15px;color:var(--deep);margin:7px 0}.keepsake-card p{font-size:12px;margin:5px 0}.keepsake-status{font-weight:900;color:#176b58;font-size:12px}.keepsake-card.locked .keepsake-status{color:#777}</style>
+.quest-section{margin:18px 0;text-align:left}.quest-section h3{color:var(--deep)}.quest-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.quest-card{background:linear-gradient(155deg,#f3fbeb,#fff8df);border:1px solid #d6e8cb;border-radius:15px;padding:13px;text-align:left}.quest-card.completed{border-color:#e6c66a}.quest-card h4{margin:0 0 6px;color:#176b58}.quest-card p{margin:5px 0;font-size:13px}.quest-progress{height:9px;background:#dce9dc;border-radius:99px;overflow:hidden;margin:9px 0}.quest-progress span{display:block;height:100%;background:linear-gradient(90deg,#159878,#ffd36b)}.quest-card button{width:100%;margin:8px 0 0}.quest-clock{font-size:12px;color:var(--muted);font-weight:800}.quest-keepsakes{background:#fff8df;border:1px solid #ead99e;border-radius:14px;padding:12px;margin-top:15px;text-align:left}.keepsake-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin-top:16px}.keepsake-card{background:#f1f9e9;border:1px solid #dcebd1;border-radius:15px;padding:14px;text-align:center;min-height:170px}.keepsake-card.locked{opacity:.68;filter:saturate(.55)}.keepsake-icon{font-size:42px;line-height:1.35}.keepsake-card h3{font-size:15px;color:var(--deep);margin:7px 0}.keepsake-card p{font-size:12px;margin:5px 0}.keepsake-status{font-weight:900;color:#176b58;font-size:12px}.keepsake-card.locked .keepsake-status{color:#777}
+.economy-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:11px;text-align:left}.economy-card{background:linear-gradient(155deg,#f3fbeb,#fff8df);border:1px solid #d6e8cb;border-radius:15px;padding:14px;text-align:left;min-width:0}.economy-card h4{margin:0 0 7px;color:var(--deep)}.economy-card p{font-size:13px;margin:6px 0}.economy-card select,.economy-card input{width:100%;padding:9px;border:1px solid #b9d8bd;border-radius:9px;background:white;color:var(--ink);font:inherit;margin:5px 0}.economy-card button{width:100%;margin:6px 0 0}.economy-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin:10px 0}.economy-stats strong{display:block;font-size:24px;color:var(--deep);margin-top:6px}.economy-breakdown-row{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid #e1ecd9;font-size:13px}.economy-breakdown-row:last-child{border-bottom:0}</style>
 </head>
 <body>
 
@@ -98,7 +99,7 @@ progress{width:min(88%,440px);height:17px;display:block;margin:7px auto 3px;acce
 <h1>🦤 GROW DODOS 2 🥥</h1>
 <p>Your tropical island adventure — hatch, raise & collect!</p>
 </header>
-<nav class="tab-bar" role="tablist" aria-label="Game sections"><button onclick="showTab('homeTab',this)" role="tab" aria-selected="true">🏝️ Home</button><button onclick="showTab('trackerTab',this)" role="tab" aria-selected="false">📊 Dodo Tracker</button><button onclick="showTab('hatchTab',this)" role="tab" aria-selected="false">🥚 Hatch</button><button onclick="showTab('collectionTab',this)" role="tab" aria-selected="false">🎨 Collection</button><button onclick="showTab('indexTab',this)" role="tab" aria-selected="false">📖 Variant Index</button><button onclick="showTab('farmTab',this)" role="tab" aria-selected="false">🌾 Farm</button><button onclick="showTab('achievementsTab',this)" role="tab" aria-selected="false">🏆 Achievements</button><button onclick="showTab('questsTab',this)" role="tab" aria-selected="false">🗺️ Quests</button><button onclick="showTab('keepsakesTab',this)" role="tab" aria-selected="false">🏝️ Keepsakes</button><button id="testerTabButton" onclick="showTab('testerPanel',this)" role="tab" aria-selected="false" hidden>🧪 Tester Tools</button></nav>
+<nav class="tab-bar" role="tablist" aria-label="Game sections"><button onclick="showTab('homeTab',this)" role="tab" aria-selected="true">🏝️ Home</button><button onclick="showTab('trackerTab',this)" role="tab" aria-selected="false">📊 Dodo Tracker</button><button onclick="showTab('hatchTab',this)" role="tab" aria-selected="false">🥚 Hatch</button><button onclick="showTab('collectionTab',this)" role="tab" aria-selected="false">🎨 Collection</button><button onclick="showTab('indexTab',this)" role="tab" aria-selected="false">📖 Variant Index</button><button onclick="showTab('farmTab',this)" role="tab" aria-selected="false">🌾 Farm</button><button onclick="showTab('economyTab',this)" role="tab" aria-selected="false">💰 Economy</button><button onclick="showTab('achievementsTab',this)" role="tab" aria-selected="false">🏆 Achievements</button><button onclick="showTab('questsTab',this)" role="tab" aria-selected="false">🗺️ Quests</button><button onclick="showTab('keepsakesTab',this)" role="tab" aria-selected="false">🏝️ Keepsakes</button><button id="testerTabButton" onclick="showTab('testerPanel',this)" role="tab" aria-selected="false" hidden>🧪 Tester Tools</button></nav>
 <div class="stats">
   <span>🪙 Coins: <span id="coins">100</span></span>
   <span>🥚 Eggs: <span id="eggs">1</span></span>
@@ -175,6 +176,16 @@ progress{width:min(88%,440px);height:17px;display:block;margin:7px auto 3px;acce
   <div id="seedStorage" class="seed-grid"></div>
   <p class="food-note small">Every feeding uses 1 food and restores 25 fullness. Keep planting and harvesting to replenish your food supply!</p>
 </div>
+<div class="panel tab-panel" id="economyTab" hidden>
+<h2>💰 Island Economy</h2><p class="small">Earn coins through island activities and keep track of your finances.</p>
+<div class="farm-summary"><span class="farm-pill">🪙 Available coins: <b id="economyBalance">100</b></span><span class="farm-pill">🌱 Crops in inventory: <b id="economyCropCount">0</b></span></div>
+<section class="quest-section"><h3>🍍 Tropical Market</h3><p class="small">Sell harvested crops from your crop inventory. Food storage and seeds are separate.</p><div id="economyMarket" class="economy-grid"></div></section>
+<section class="quest-section"><h3>🦤 Dodo Care Rewards</h3><p class="small">Feed: 2 coins · Play: 3 coins · Bath: 2 coins · Rest: 2 coins. Daily limit: 20 coins.</p><p id="careRewardStatus" class="farm-pill"></p></section>
+<section class="quest-section"><h3>💎 Island Treasure</h3><p>Discover up to two treasures each day, worth 10–40 coins each.</p><p id="treasureStatus" class="small"></p><button id="treasureButton" onclick="discoverTreasure()">🔎 Search for treasure</button></section>
+<section class="quest-section"><h3>🚤 Delivery Orders</h3><p class="small">Complete crop requests for larger rewards. Three orders are available at a time.</p><div id="deliveryOrders" class="economy-grid"></div></section>
+<section class="quest-section"><h3>🎁 Daily Login Rewards</h3><p class="small">Claim one reward each calendar day. Consecutive visits build your seven-day reward cycle.</p><div id="loginRewardCard" class="economy-card"></div></section>
+<section class="quest-section"><h3>📊 Money Statistics</h3><div class="economy-stats"><article class="economy-card"><b>🪙 Lifetime earned</b><strong id="economyTotalEarned">0</strong></article><article class="economy-card"><b>🛍️ Lifetime spent</b><strong id="economyTotalSpent">0</strong></article><article class="economy-card"><b>💰 Current balance</b><strong id="economyCurrentBalance">100</strong></article></div><div id="economyBreakdown" class="economy-card"></div></section>
+</div>
 <div class="panel tab-panel" id="achievementsTab" hidden><h2>🏆 Island Achievements</h2><p>Celebrate your island milestones!</p><p id="achievementSummary" class="small" aria-live="polite">0 of 23 achievements unlocked</p><div id="achievementList"></div></div>
 
 <div class="panel tab-panel" id="questsTab" hidden><h2>🗺️ Island Quest Board</h2><p class="small">Three fresh daily challenges arrive at your local midnight. Weekly challenges refresh every Monday.</p><section class="quest-section"><h3>☀️ Daily Challenges</h3><p class="quest-clock" id="dailyQuestClock"></p><div id="dailyQuestList" class="quest-grid"></div></section><section class="quest-section"><h3>🌴 Weekly Challenges</h3><p class="quest-clock" id="weeklyQuestClock"></p><div id="weeklyQuestList" class="quest-grid"></div></section><section class="quest-keepsakes"><b>🏝️ Island Keepsakes</b><div id="questKeepsakes"></div></section></div><div class="panel tab-panel" id="keepsakesTab" hidden><h2>🏝️ Island Keepsake Collection</h2><p class="small">Collect all 12 treasures across your tropical adventure. Keepsakes are permanent and never disappear when quests reset.</p><p id="keepsakeSummary" class="small" aria-live="polite">0 of 12 keepsakes collected</p><div id="keepsakeCollection" class="keepsake-grid"></div></div><div id="testerPanel" class="panel tab-panel tester-overlay" hidden role="region" aria-labelledby="testerTitle">
@@ -199,7 +210,7 @@ let coins = 100;
 let eggs = 1;
 let pets = [];
 let selected = -1;
-function showTab(id,button){document.querySelectorAll(".tab-panel").forEach(p=>p.hidden=p.id!==id);document.querySelectorAll(".tab-bar button").forEach(b=>b.setAttribute("aria-selected",b===button?"true":"false"));}
+function showTab(id,button){document.querySelectorAll(".tab-panel").forEach(p=>p.hidden=p.id!==id);document.querySelectorAll(".tab-bar button").forEach(b=>b.setAttribute("aria-selected",b===button?"true":"false"));if(id==="economyTab")renderEconomy();}
 
 const skins = [
   {name:"Coastal", emoji:"⚓", rarity:"Common", chance:30},
@@ -238,6 +249,9 @@ let totalHarvestedFood = 0;
 let seedsRecovered = 0;
 let harvestedCropTypes = [];
 let rewardedAchievementIds = [];
+let cropInventory = {apple:0,carrot:0,banana:0,pineapple:0};
+function createEconomyState(){return {totalEarned:0,totalSpent:0,earnedBy:{market:0,care:0,treasure:0,delivery:0,login:0,achievement:0,dodoSale:0},spentBy:{eggShop:0,seedShop:0,plotShop:0},careDate:"",careEarned:0,treasureDate:"",treasureClaims:0,loginDate:"",loginStreak:0,deliveryOrders:[],nextOrderId:1};}
+let economyState=createEconomyState();
 let toastQueue = [];
 let toastShowing = false;
 let questState={dailyKey:"",weeklyKey:"",daily:[],weekly:[],keepsakes:[],keepsakeProgress:{dailyClaims:0,weeklyClaims:0,pineappleHarvests:0}};
@@ -324,7 +338,7 @@ function saveGame() {
   try {
     localStorage.setItem(GAME_SAVE_KEY, JSON.stringify({
       coins, eggs, pets, selected, hatchCount, lastCareDate, careStreak,
-      unlockedAchievementIds, food, seeds, farmPlots, cropsPlanted,
+      unlockedAchievementIds, food, seeds, cropInventory, economyState, farmPlots, cropsPlanted,
       cropHarvestCount, totalHarvestedFood, seedsRecovered,
       harvestedCropTypes, rewardedAchievementIds, unlockedPlotCount, questState
     }));
@@ -370,13 +384,16 @@ function loadGame() {
     harvestedCropTypes = Array.isArray(saved.harvestedCropTypes) ? saved.harvestedCropTypes.filter(key=>cropTypes[key]) : [];
     rewardedAchievementIds = Array.isArray(saved.rewardedAchievementIds) ? saved.rewardedAchievementIds : [];
     questState = saved.questState || {dailyKey:"",weeklyKey:"",daily:[],weekly:[],keepsakes:[]};
+    cropInventory = saved.cropInventory && typeof saved.cropInventory==="object" ? {...cropInventory,...Object.fromEntries(Object.keys(cropInventory).map(k=>[k,Number.isFinite(saved.cropInventory[k])?Math.max(0,Math.floor(saved.cropInventory[k])):0]))} : {...cropInventory};
+    const economyDefaults=createEconomyState();
+    economyState=saved.economyState&&typeof saved.economyState==="object"?{...economyDefaults,...saved.economyState,earnedBy:{...economyDefaults.earnedBy,...(saved.economyState.earnedBy||{})},spentBy:{...economyDefaults.spentBy,...(saved.economyState.spentBy||{})}}:economyDefaults;
   } catch(error) {
     console.warn("Saved game data could not be loaded; starting a fresh island.", error);
   }
 }
 
 
-function resetInMemoryGameState(){questState={dailyKey:"",weeklyKey:"",daily:[],weekly:[],keepsakes:[]};coins=100;eggs=1;pets=[];selected=-1;hatchCount=0;lastCareDate="";careStreak=0;unlockedAchievementIds=[];food=10;seeds={apple:1,carrot:1,banana:1,pineapple:1};farmPlots=Array.from({length:12},()=>null);unlockedPlotCount=4;cropsPlanted=0;cropHarvestCount=0;totalHarvestedFood=0;seedsRecovered=0;harvestedCropTypes=[];rewardedAchievementIds=[];toastQueue=[];toastShowing=false;}
+function resetInMemoryGameState(){questState={dailyKey:"",weeklyKey:"",daily:[],weekly:[],keepsakes:[]};economyState=createEconomyState();cropInventory={apple:0,carrot:0,banana:0,pineapple:0};coins=100;eggs=1;pets=[];selected=-1;hatchCount=0;lastCareDate="";careStreak=0;unlockedAchievementIds=[];food=10;seeds={apple:1,carrot:1,banana:1,pineapple:1};farmPlots=Array.from({length:12},()=>null);unlockedPlotCount=4;cropsPlanted=0;cropHarvestCount=0;totalHarvestedFood=0;seedsRecovered=0;harvestedCropTypes=[];rewardedAchievementIds=[];toastQueue=[];toastShowing=false;}
 function openTesterPanel(){if(!testerMode){saveGame();testerMode=true;GAME_SAVE_KEY=TEST_SAVE_KEY;resetInMemoryGameState();loadGame();update();}document.getElementById("testerTabButton").hidden=false;document.getElementById("testerModeBadge").hidden=false;const homeButton=document.querySelector('.tab-bar button[onclick*="homeTab"]');showTab("homeTab",homeButton);renderTesterControls();}
 function closeTesterPanel(){if(testerMode){saveGame();testerMode=false;GAME_SAVE_KEY=NORMAL_SAVE_KEY;resetInMemoryGameState();loadGame();update();}document.getElementById("testerModeBadge").hidden=true;document.getElementById("testerTabButton").hidden=true;const homeButton=document.querySelector('.tab-bar button[onclick*="homeTab"]');showTab("homeTab",homeButton);}
 function switchTesterWorld(){closeTesterPanel();}
@@ -454,6 +471,7 @@ const cropTypes = {
   pineapple:{name:"Pineapple",icon:"🍍",seedCost:40,growMs:4*60*60*1000,food:20,seedChance:0.35}
 };
 loadGame();
+economyState=economyState||createEconomyState();
 
 // Higher-rarity Dodos need more experience to reach each growth stage to reach each growth stage.
 const growthXP = {
@@ -618,6 +636,7 @@ function update() {
   document.getElementById("foodCount").textContent = food;
   document.getElementById("farmFoodCount").textContent = food;
   renderFarm();
+  renderEconomy();
 
   const uniqueVarieties = new Set(pets.map(p => p.skin.name));
   const rarityLevels = ["Common","Uncommon","Rare","Epic","Legendary","Mythic"];
