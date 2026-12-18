@@ -9,7 +9,7 @@ var CHAMBERS=[
 {id:"skies",name:"Skies Chamber",artifact:"Starforged Compass",description:"Raise 2 Dodos to adulthood after activating this chamber.",metric:"adult",goal:2},
 {id:"time",name:"Time Chamber",artifact:"Chrono Shard",description:"Complete 5 Island Treasure Expeditions after activating this chamber.",metric:"treasure",goal:5}
 ];
-var state={stage:0,unlocked:false,quest1:[],fragments:{golden:false,weekly:false,mythic:false},mythicCounts:{Regalis:0,Chronovus:0,Mythrion:0},chambers:{},crystals:{beginning:false,birth:false,dodo:false,time:false,truth:false},memory:{artifacts:[],harvest:0,adults:0,expeditions:0,adultVarieties:[]},sacrificeDone:false,quest5:{startedAt:0,harvest:0,adultVarieties:[],sanctuaryArtifacts:[]},genesisUnlocked:false};
+var state={stage:0,unlocked:false,quest1:[],fragments:{golden:false,weekly:false,mythic:false},templeRevealed:false,mythicCounts:{Regalis:0,Chronovus:0,Mythrion:0},chambers:{},crystals:{beginning:false,birth:false,dodo:false,time:false,truth:false},memory:{artifacts:[],harvest:0,adults:0,expeditions:0,adultVarieties:[]},sacrificeDone:false,quest5:{startedAt:0,harvest:0,adultVarieties:[],sanctuaryArtifacts:[]},genesisUnlocked:false};
 var activeKey=null;
 function key(){return (typeof GAME_SAVE_KEY!=="undefined"?GAME_SAVE_KEY:"growDodos2Save_v1")+SUFFIX;}
 function save(){try{localStorage.setItem(key(),JSON.stringify(state));}catch(e){console.warn("Genesis questline could not be saved",e);}}
@@ -26,7 +26,7 @@ function claimChamber(id){var c=CHAMBERS.find(function(x){return x.id===id;}),v=
 function record(metric,amount,extra){amount=Number(amount)||0;if(amount<=0)return;
 if(metric==="artifactFound"){if(!state.quest1.includes(extra))state.quest1.push(extra);if(!state.memory.artifacts.includes(extra))state.memory.artifacts.push(extra);if(state.stage===1&&MYTHIC_ARTIFACTS.every(function(a){return state.quest1.includes(a); })){state.stage=2;state.mythicCounts={Regalis:0,Chronovus:0,Mythrion:0};if(Array.isArray(pets))pets.forEach(function(p){if(Object.prototype.hasOwnProperty.call(state.mythicCounts,p.skin.name))state.mythicCounts[p.skin.name]++;});alert("The four Mythic artifacts have revealed Quest 2 — The Forgotten Temple!");}}
 if(metric==="goldenFragment"&&state.stage===2&&!state.fragments.golden){state.fragments.golden=true;updateFragments();}
-if(metric==="weeklyFragment"&&state.stage===2&&!state.fragments.weekly)state.fragments.weekly=true;
+if(metric==="weeklyFragment"&&state.stage===2&&!state.fragments.weekly){state.fragments.weekly=true;updateFragments();}
 if(metric==="mythicDodo"&&state.stage===2&&Object.prototype.hasOwnProperty.call(state.mythicCounts,extra)){state.mythicCounts[extra]+=amount;updateFragments();}
 if(metric==="harvest"){state.memory.harvest+=amount;if(state.stage===2&&state.chambers.nature&&state.chambers.nature.active&&!state.chambers.nature.complete)state.chambers.nature.progress=Math.min(25,state.chambers.nature.progress+amount);if(state.stage===4)state.crystals.birth=state.memory.harvest>=200;if(state.stage===5)state.quest5.harvest+=amount;}
 if(metric==="adult"){state.memory.adults+=amount;if(extra&&!state.memory.adultVarieties.includes(extra))state.memory.adultVarieties.push(extra);if(state.stage===2&&state.chambers.skies&&state.chambers.skies.active&&!state.chambers.skies.complete)state.chambers.skies.progress=Math.min(2,state.chambers.skies.progress+amount);if(state.stage===4)state.crystals.dodo=state.memory.adults>=5;if(state.stage===5&&extra&&!state.quest5.adultVarieties.includes(extra))state.quest5.adultVarieties.push(extra);}
