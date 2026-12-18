@@ -13,11 +13,11 @@ var ARTIFACTS=[
 var DROP=[["Common",40],["Uncommon",28],["Rare",18],["Epic",9],["Legendary",4],["Mythic",1]];
 var REDUCTION={Common:.02,Uncommon:.08,Rare:.14,Epic:.20,Legendary:.26,Mythic:.32};
 var state={artifacts:{},slots:[null,null,null,null],legendaryPity:0,completed:0};
-var saveKey=function(){return (window.GAME_SAVE_KEY||"growDodos2Save_v1")+KEY_SUFFIX;};
+var saveKey=function(){return (typeof GAME_SAVE_KEY!=="undefined"?GAME_SAVE_KEY:"growDodos2Save_v1")+KEY_SUFFIX;};
 var esc=function(v){return String(v).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});};
 function save(){try{localStorage.setItem(saveKey(),JSON.stringify(state));}catch(e){console.warn("Artifact progress could not be saved",e);}}
 function load(){try{var raw=localStorage.getItem(saveKey());if(!raw)return;var v=JSON.parse(raw);if(!v||typeof v!=="object")return;state.artifacts=v.artifacts&&typeof v.artifacts==="object"?v.artifacts:{};state.slots=Array.isArray(v.slots)&&v.slots.length===4?v.slots:[null,null,null,null];state.legendaryPity=Number.isFinite(v.legendaryPity)?Math.max(0,v.legendaryPity):0;state.completed=Number.isFinite(v.completed)?Math.max(0,v.completed):0;state.slots=state.slots.map(function(s){return s&&typeof s==="object"&&Number.isFinite(s.startedAt)&&Number.isFinite(s.durationMs)&&typeof s.dodoName==="string"?s:null;});}catch(e){console.warn("Artifact progress could not be loaded",e);}}
-function dodos(){return Array.isArray(window.pets)?window.pets:[];}
+function dodos(){return typeof pets!=="undefined"&&Array.isArray(pets)?pets:[];}
 function activeDodoIds(){return new Set(state.slots.filter(Boolean).map(function(s){return s.dodoId;}));}
 function status(s){return !s?"empty":Date.now()>=s.startedAt+s.durationMs?"ready":"traveling";}
 function duration(p){return Math.round(90*60*1000*(1-(REDUCTION[p.skin.rarity]||0)));}
