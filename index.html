@@ -375,7 +375,7 @@ function loadGame() {
       const skin = skins.find(item => item.name === (p.skin && p.skin.name));
       if(!skin || !["Baby","Teen","Adult"].includes(p.stage)) return null;
       return {
-        name: String(p.name || "Dodo").slice(0,20), skin, stage:p.stage,
+        name: String(p.name || "Dodo").slice(0,20), _careId: typeof p._careId==="string"?p._careId:"", skin, stage:p.stage,
         xp:Number.isFinite(p.xp) ? p.xp : 0,
         happy:Number.isFinite(p.happy) ? p.happy : 50,
         hunger:Number.isFinite(p.hunger) ? p.hunger : 50,
@@ -431,7 +431,7 @@ function testerResetEconomyDay(type){if(!testerMode)return;if(type==="login")eco
 function testerRefreshOrders(){if(!testerMode)return;economyState.deliveryOrders=[];ensureDeliveryOrders();update();}
 function testerResetEconomyStats(){if(!testerMode)return;if(!confirm("Reset the Tester Island economy statistics?"))return;economyState.totalEarned=0;economyState.totalSpent=0;Object.keys(economyState.earnedBy).forEach(k=>economyState.earnedBy[k]=0);Object.keys(economyState.spentBy).forEach(k=>economyState.spentBy[k]=0);update();}
 function addTesterSeeds(){if(!testerMode)return;const key=document.getElementById("testerSeedType").value;if(Object.prototype.hasOwnProperty.call(seeds,key)){seeds[key]+=10;update();}}
-function spawnTesterDodo(){if(!testerMode)return;if(pets.length>=200)return alert("The Dodo Tracker is full (200 / 200)!");const skin=skins.find(s=>s.name===document.getElementById("testerSkin").value);if(!skin)return;const stage=document.getElementById("testerStage").value,p={name:"Test "+skin.name+" "+(pets.length+1),skin,stage,xp:0,happy:0,hunger:0,energy:0,clean:0},m=maxStatsFor(p);p.happy=m.happy;p.hunger=m.fullness;p.energy=m.energy;p.clean=m.clean;pets.push(p);selected=pets.length-1;hatchCount++;document.getElementById("testerDodoSelect").value=String(selected);update();renderTesterControls();}
+function spawnTesterDodo(){if(!testerMode)return;if(pets.length>=200)return alert("The Dodo Tracker is full (150 / 150)!");const skin=skins.find(s=>s.name===document.getElementById("testerSkin").value);if(!skin)return;const stage=document.getElementById("testerStage").value,p={name:"Test "+skin.name+" "+(pets.length+1),skin,stage,xp:0,happy:0,hunger:0,energy:0,clean:0},m=maxStatsFor(p);p.happy=m.happy;p.hunger=m.fullness;p.energy=m.energy;p.clean=m.clean;pets.push(p);selected=pets.length-1;hatchCount++;document.getElementById("testerDodoSelect").value=String(selected);update();renderTesterControls();}
 function setTesterDodoStage(){const i=selectedTesterPet();if(i<0)return alert("Spawn a Dodo first.");const p=pets[i];p.stage=document.getElementById("testerStage").value;p.xp=0;const m=maxStatsFor(p);p.happy=Math.min(p.happy,m.happy);p.hunger=Math.min(p.hunger,m.fullness);p.energy=Math.min(p.energy,m.energy);p.clean=Math.min(p.clean,m.clean);selected=i;update();renderTesterControls();}
 function giveTesterXP(){const i=selectedTesterPet();if(i<0)return alert("Spawn a Dodo first.");const p=pets[i];if(p.stage==="Baby")p.stage="Teen";else if(p.stage==="Teen")p.stage="Adult";else return alert("Already fully grown.");p.xp=0;const m=maxStatsFor(p);p.happy=m.happy;p.hunger=m.fullness;p.energy=m.energy;p.clean=m.clean;selected=i;update();renderTesterControls();}
 function applyTesterCare(){const i=selectedTesterPet();if(i<0)return alert("Spawn a Dodo first.");const p=pets[i],m=maxStatsFor(p);p.hunger=Math.max(0,Math.min(m.fullness,Number(document.getElementById("testerFullness").value)||0));p.happy=Math.max(0,Math.min(m.happy,Number(document.getElementById("testerHappiness").value)||0));p.energy=Math.max(0,Math.min(m.energy,Number(document.getElementById("testerEnergy").value)||0));p.clean=Math.max(0,Math.min(m.clean,Number(document.getElementById("testerClean").value)||0));selected=i;update();syncTesterCareInputs();}
@@ -609,7 +609,7 @@ function portraitPosition(index) {
 
 function update() {
   const dodoCapacity = document.getElementById("dodoCapacity");
-  if(dodoCapacity) dodoCapacity.textContent = pets.length+" / 200";
+  if(dodoCapacity) dodoCapacity.textContent = pets.length+" / 150";
   document.getElementById("coins").textContent = coins;
   document.getElementById("eggs").textContent = eggs;
 
@@ -893,7 +893,7 @@ function renderDodoTracker() {
 }
 
 function hatch() {
-  if(pets.length >= 200) return alert("Your Dodo Tracker is full (200 / 200)! Sell a Dodo before hatching another.");
+  if(pets.length >= 150) return alert("Your Dodo Tracker is full (200 / 200)! Sell a Dodo before hatching another.");
   if(eggs < 1) return alert("You need an egg!");
   eggs--;
 
