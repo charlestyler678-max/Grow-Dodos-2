@@ -540,23 +540,23 @@ function maxStatsFor(p) {
   const growth = stageStats(p.stage);
   return {
     fullness:base.fullness,
-    happy:base.happy+growth.happy,
-    energy:base.energy+growth.energy,
-    clean:base.clean
+    happy:Math.min(100,base.happy+growth.happy),
+    energy:Math.min(100,base.energy+growth.energy),
+    clean:Math.min(100,base.clean)
   };
 }
 
 function growthRewardText(stage) {
   if(stage === "Baby") return [
-    "🌱 Teen reward: +10 maximum energy.",
-    "👑 Adult reward: +20 maximum energy, +10 maximum happiness, and a crown."
+    "🌱 Teen reward: unlock the Teen stage and appearance.",
+    "👑 Adult reward: unlock the Adult stage, appearance, and crown."
   ];
   if(stage === "Teen") return [
     "✅ Unlocked: +10 maximum energy.",
     "👑 Next: +10 more maximum energy, +10 maximum happiness, and an adult crown."
   ];
   return [
-    "✅ Unlocked: +20 maximum energy and +10 maximum happiness.",
+    "✅ Adult stage and appearance unlocked.",
     "👑 Adult crown accessory unlocked!"
   ];
 }
