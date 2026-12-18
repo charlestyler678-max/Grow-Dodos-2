@@ -697,7 +697,7 @@ function update() {
     {id:"island-farming-legend",group:"🌾 Farm",title:"🏝️ Island Farming Legend",detail:"Plant 100 crops and harvest 100 crops.",progress:Math.min(cropsPlanted,cropHarvestCount),goal:100,unlocked:cropsPlanted>=100&&cropHarvestCount>=100,reward:150},
     {id:"there-is-one-more",group:"🏆 Special",title:genesisProgress&&genesisProgress.unlocked?"There Is One More":"?????",detail:genesisProgress&&genesisProgress.unlocked?"Collect all 32 regular Dodo varieties and reveal the Genesis Questline.":"Hidden secret achievement.",progress:uniqueVarieties.size,goal:32,unlocked:!!(genesisProgress&&genesisProgress.unlocked),reward:0},
     {id:"beginning-of-everything",group:"🏆 Special",title:genesisObtained?"The Beginning of Everything":"?????",detail:genesisObtained?"Complete the Genesis Questline and obtain Genesis.":"Hidden secret achievement.",progress:genesisObtained?1:0,goal:1,unlocked:genesisObtained,reward:0},
-    {id:"tropical-legend",group:"🏆 Special",title:"🏆 Tropical Legend",detail:"Unlock every other achievement.",progress:0,goal:25,unlocked:false,reward:500}
+    {id:"tropical-legend",group:"🏆 Special",title:"🏆 Tropical Legend",detail:"Unlock every other achievement.",progress:0,goal:24,unlocked:false,reward:500}
   ];
   const otherAchievements = achievementData.filter(a=>a.id!=="tropical-legend");
   const tropicalLegend = otherAchievements.every(a=>a.unlocked);
