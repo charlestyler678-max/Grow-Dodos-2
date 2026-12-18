@@ -1,0 +1,39 @@
+/* Genesis Update foundation: Artifact Index and four independent Artifact Expedition slots. */
+(function(){
+"use strict";
+var KEY_SUFFIX="_genesisUpdate_v1";
+var ARTIFACTS=[
+["Ancient Coin","Common"],["Carved Feather","Common"],["Lost Seashell","Common"],["Old Island Rune","Common"],["Forgotten Key","Common"],["Message Bottle","Common"],
+["Emerald Pendant","Uncommon"],["Ocean Pearl","Uncommon"],["Explorer's Compass","Uncommon"],["Golden Leaf","Uncommon"],["Turtle Guardian","Uncommon"],["Sunflower Crown","Uncommon"],
+["Tidal Crystal","Rare"],["Sun Relic","Rare"],["Moonstone","Rare"],["Island Idol","Rare"],["Magma Heart","Rare"],["Lunar Emblem","Rare"],
+["Phoenix Feather","Epic"],["Void Crystal","Epic"],["Dragon Scale","Epic"],["Worldtree Seed","Epic"],["Crown of Ages","Epic"],["Starheart","Epic"],
+["Trident of Tides","Legendary"],["Wings of Eternity","Legendary"],["Prismatic Heart","Legendary"],["Island's Crown","Legendary"],["Eternal Sun","Legendary"],
+["Chrono Shard","Mythic"],["Starforged Compass","Mythic"],["Heart of the First Island","Mythic"],["Tidekeeper's Shell","Mythic"]
+];
+var DROP=[["Common",40],["Uncommon",28],["Rare",18],["Epic",9],["Legendary",4],["Mythic",1]];
+var REDUCTION={Common:.02,Uncommon:.08,Rare:.14,Epic:.20,Legendary:.26,Mythic:.32};
+var state={artifacts:{},slots:[null,null,null,null],legendaryPity:0,completed:0};
+var saveKey=function(){return (window.GAME_SAVE_KEY||"growDodos2Save_v1")+KEY_SUFFIX;};
+var esc=function(v){return String(v).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});};
+function save(){try{localStorage.setItem(saveKey(),JSON.stringify(state));}catch(e){console.warn("Artifact progress could not be saved",e);}}
+function load(){try{var raw=localStorage.getItem(saveKey());if(!raw)return;var v=JSON.parse(raw);if(!v||typeof v!=="object")return;state.artifacts=v.artifacts&&typeof v.artifacts==="object"?v.artifacts:{};state.slots=Array.isArray(v.slots)&&v.slots.length===4?v.slots:[null,null,null,null];state.legendaryPity=Number.isFinite(v.legendaryPity)?Math.max(0,v.legendaryPity):0;state.completed=Number.isFinite(v.completed)?Math.max(0,v.completed):0;state.slots=state.slots.map(function(s){return s&&typeof s==="object"&&Number.isFinite(s.startedAt)&&Number.isFinite(s.durationMs)&&typeof s.dodoName==="string"?s:null;});}catch(e){console.warn("Artifact progress could not be loaded",e);}}
+function dodos(){return Array.isArray(window.pets)?window.pets:[];}
+function activeDodoIds(){return new Set(state.slots.filter(Boolean).map(function(s){return s.dodoId;}));}
+function status(s){return !s?"empty":Date.now()>=s.startedAt+s.durationMs?"ready":"traveling";}
+function duration(p){return Math.round(90*60*1000*(1-(REDUCTION[p.skin.rarity]||0)));}
+function format(ms){var sec=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;return h?h+"h "+m+"m":m?m+"m "+s+"s":s+"s";}
+function rollRarity(){if(state.legendaryPity>=60)return "Legendary";var n=Math.random()*100;for(var i=0;i<DROP.length;i++){n-=DROP[i][1];if(n<0)return DROP[i][0];}return "Mythic";}
+function award(){var rarity=rollRarity();if(rarity==="Legendary")state.legendaryPity=0;else state.legendaryPity++;var pool=ARTIFACTS.filter(function(a){return a[1]===rarity;});var name=pool[Math.floor(Math.random()*pool.length)][0];state.artifacts[name]=(state.artifacts[name]||0)+1;state.completed++;return {name:name,rarity:rarity};}
+function start(i,dodoIndex){var p=dodos()[dodoIndex];if(!p)return alert("Choose a Dodo for this expedition.");if(state.slots[i])return alert("Collect the completed expedition before using this slot again.");if(activeDodoIds().has(dodoIndex))return alert("That Dodo is already on another Artifact Expedition.");state.slots[i]={dodoId:dodoIndex,dodoName:p.name,dodoRarity:p.skin.rarity,startedAt:Date.now(),durationMs:duration(p)};save();render();}
+function collect(i){var s=state.slots[i];if(!s||status(s)!=="ready")return;var reward=award();state.slots[i]=null;save();render();alert("Artifact discovered: "+reward.name+" ("+reward.rarity+")");}
+function renderIndex(){var root=document.getElementById("artifactIndexGrid");if(!root)return;var found=ARTIFACTS.filter(function(a){return (state.artifacts[a[0]]||0)>0;}).length;var count=document.getElementById("artifactIndexCount");if(count)count.textContent=found+" / 33 discovered";root.innerHTML=ARTIFACTS.map(function(a){var qty=state.artifacts[a[0]]||0;return '<article class="economy-card" style="opacity:'+(qty?1:.65)+'"><h4>'+(qty?"💠":"🔒")+' '+esc(qty?a[0]:"Undiscovered Artifact")+'</h4><p>'+esc(qty?a[1]:"Hidden")+' · '+(qty?"Owned: "+qty:"Not yet discovered")+'</p></article>';}).join("");}
+function render(){var root=document.getElementById("artifactExpeditionGrid");if(!root)return;var busy=activeDodoIds();root.innerHTML=state.slots.map(function(s,i){if(!s){var opts=dodos().map(function(p,index){return '<option value="'+index+'" '+(busy.has(index)?"disabled":"")+'>'+esc(p.name)+" · "+esc(p.skin.name)+" ("+esc(p.skin.rarity)+")"+(busy.has(index)?" · Exploring":"")+'</option>';}).join("");return '<article class="treasure-expedition-card"><h4>🧭 Artifact Expedition '+(i+1)+'</h4><p>Choose one Dodo. It will return with one artifact.</p><select id="artifactDodo'+i+'" '+(dodos().length?"":"disabled")+'><option value="">Choose a Dodo</option>'+opts+'</select><button onclick="window.startArtifactExpedition('+i+')" '+(dodos().length?"":"disabled")+'>Start Expedition</button></article>';}var st=status(s),remaining=Math.max(0,s.startedAt+s.durationMs-Date.now());return '<article class="treasure-expedition-card"><h4>🧭 Artifact Expedition '+(i+1)+'</h4><p><b>'+esc(s.dodoName)+'</b> · '+esc(s.dodoRarity)+'</p><p>'+(st==="ready"?"<b>Ready to collect!</b>":"Time remaining: "+format(remaining))+'</p><button onclick="window.collectArtifactExpedition('+i+')" '+(st==="ready"?"":"disabled")+'>Collect Artifact</button></article>';}).join("");var pity=document.getElementById("artifactPityStatus");if(pity)pity.textContent="Legendary guarantee: "+Math.min(state.legendaryPity,60)+" / 60 unsuccessful expeditions · Only a Legendary discovery resets this counter.";renderIndex();}
+function mount(){var economy=document.getElementById("economyTab");if(!economy)return;if(!document.getElementById("genesisArtifactSection")){var section=document.createElement("section");section.id="genesisArtifactSection";section.className="quest-section";section.innerHTML='<h3>🗿 Ancient Artifact Expeditions</h3><p class="small">Four independent expedition slots. One Dodo per slot; Dodos are never consumed. Expeditions continue while you are away, and completed trips wait here until collected.</p><div id="artifactExpeditionGrid" class="treasure-expedition-grid"></div><p id="artifactPityStatus" class="farm-pill"></p><h3 style="margin-top:22px">📜 Artifact Index</h3><p id="artifactIndexCount" class="farm-pill">0 / 33 discovered</p><div id="artifactIndexGrid" class="economy-grid"></div>';economy.appendChild(section);}render();}
+window.startArtifactExpedition=function(i){var el=document.getElementById("artifactDodo"+i);if(!el||el.value==="")return alert("Choose a Dodo first.");start(i,Number(el.value));};
+window.collectArtifactExpedition=collect;
+var previousRenderEconomy=window.renderEconomy;
+if(typeof previousRenderEconomy==="function")window.renderEconomy=function(){previousRenderEconomy();mount();};
+load();mount();
+window.setInterval(function(){render();},1000);
+window.GenesisArtifacts={catalog:ARTIFACTS,getState:function(){return JSON.parse(JSON.stringify(state));},render:render};
+})();
