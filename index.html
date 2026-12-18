@@ -669,6 +669,8 @@ function update() {
   const collectedRarities = new Set(pets.map(p => p.skin.rarity));
   const adultCount = pets.filter(p => p.stage === "Adult").length;
   const perfectCare = pets.some(p => p.happy >= maxStatsFor(p).happy);
+  const genesisProgress = window.GENESIS_QUESTLINE ? window.GENESIS_QUESTLINE.getState() : null;
+  const genesisObtained = pets.some(p => p.skin.name === "Genesis");
   const achievementData = [
     {id:"first-feather",group:"🥚 Collection",title:"🦤 First Feather",detail:"Hatch your first Dodo.",progress:pets.length,goal:1,unlocked:pets.length>=1,reward:10},
     {id:"egg-collector",group:"🥚 Collection",title:"🥚 Egg Collector",detail:"Hatch 5 Dodos in total.",progress:hatchCount,goal:5,unlocked:hatchCount>=5,reward:25},
@@ -693,7 +695,9 @@ function update() {
     {id:"master-farmer",group:"🌾 Farm",title:"🌾 Master Farmer",detail:"Plant and harvest each of the four crop types at least once.",progress:Object.keys(cropTypes).filter(key=>plantedCropTypes.includes(key)).length+Object.keys(cropTypes).filter(key=>harvestedCropTypes.includes(key)).length,goal:8,unlocked:Object.keys(cropTypes).every(key=>plantedCropTypes.includes(key)&&harvestedCropTypes.includes(key)),reward:250},
     {id:"food-provider",group:"🌾 Farm",title:"🍎 Food Provider",detail:"Harvest 500 food in total.",progress:totalHarvestedFood,goal:500,unlocked:totalHarvestedFood>=500,reward:75},
     {id:"island-farming-legend",group:"🌾 Farm",title:"🏝️ Island Farming Legend",detail:"Plant 100 crops and harvest 100 crops.",progress:Math.min(cropsPlanted,cropHarvestCount),goal:100,unlocked:cropsPlanted>=100&&cropHarvestCount>=100,reward:150},
-    {id:"tropical-legend",group:"🏆 Special",title:"🏆 Tropical Legend",detail:"Unlock every other achievement.",progress:0,goal:23,unlocked:false,reward:500}
+    {id:"there-is-one-more",group:"🏆 Special",title:genesisProgress&&genesisProgress.unlocked?"There Is One More":"?????",detail:genesisProgress&&genesisProgress.unlocked?"Collect all 32 regular Dodo varieties and reveal the Genesis Questline.":"Hidden secret achievement.",progress:uniqueVarieties.size,goal:32,unlocked:!!(genesisProgress&&genesisProgress.unlocked),reward:0},
+    {id:"beginning-of-everything",group:"🏆 Special",title:genesisObtained?"The Beginning of Everything":"?????",detail:genesisObtained?"Complete the Genesis Questline and obtain Genesis.":"Hidden secret achievement.",progress:genesisObtained?1:0,goal:1,unlocked:genesisObtained,reward:0},
+    {id:"tropical-legend",group:"🏆 Special",title:"🏆 Tropical Legend",detail:"Unlock every other achievement.",progress:0,goal:25,unlocked:false,reward:500}
   ];
   const otherAchievements = achievementData.filter(a=>a.id!=="tropical-legend");
   const tropicalLegend = otherAchievements.every(a=>a.unlocked);
