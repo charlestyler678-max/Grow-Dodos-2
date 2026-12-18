@@ -29,8 +29,9 @@ if(typeof oldBathe==="function")window.bathe=function(){applyDecay();var p=pets[
 if(typeof oldHatch==="function")window.hatch=function(){if(pets.length>=state.capacity)return alert("Your Community Beds are full ("+pets.length+" / "+state.capacity+"). Upgrade Dodo Capacity to make room.");oldHatch();ensureIds();save();};
 if(typeof oldSell==="function")window.sellDodo=function(i){oldSell(i);ensureIds();save();};
 if(typeof oldSave==="function")window.saveGame=function(){ensureIds();oldSave();save();};
-var oldRender=window.renderEconomy;if(typeof oldRender==="function")window.renderEconomy=function(){oldRender();render();};
-load();ensureIds();applyDecay();render();
+function mount(){var economy=document.getElementById("economyTab");if(!economy)return;if(!document.getElementById("careReworkShop")){var section=document.createElement("section");section.id="careReworkShop";section.className="quest-section";economy.appendChild(section);}render();}
+var oldRender=window.renderEconomy;if(typeof oldRender==="function")window.renderEconomy=function(){oldRender();mount();};
+load();ensureIds();applyDecay();mount();
 window.setInterval(function(){applyDecay();render();},60000);
 window.DodoCareRework={getState:function(){return JSON.parse(JSON.stringify(state));},applyDecay:applyDecay,render:render};
 })();
